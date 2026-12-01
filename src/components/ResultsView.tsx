@@ -1,0 +1,88 @@
+import type { PracticeSet, QuestionItem } from '../content/schema'
+import { questionTypeLabels } from '../content/schema'
+import { hrefs } from '../router'
+import { formatNumbers, type ItemResult, type SetResult } from '../scoring'
+
+const statusText = (result: ItemResult) =>
+  ({
+    correct: '✓ Correct',
+    partial: `◐ Partly correct: ${result.earnedMarks} of ${result.maxMarks} marks`,
+    incorrect: '✗ Incorrect',
+    unanswered: '– Not answered',
+  })[result.status]
+
+function describeOptions(item: QuestionItem, ids: string[]) {
+  if (ids.length === 0) return 'No answer'
+  return ids.map((id) => `${id}: ${item.options.find((option) => option.id === id)?.text ?? id}`).join('; ')
+}
+
+interface Props {
+  set: PracticeSet
+  result: SetResult
+  onRetry: () => void
+}
+
+export function ResultsView({ set, result, onRetry }: Props) {
+  const passageTitles = new Map(
+    set.stimulus.passages.flatMap((passage) => passage.paragraphs.map((p) => [p.id, passage.title] as const)),
+  )
+  const items = new Map(set.questionGroups.flatMap((group) => group.items.map((item) => [item.id, item] as const)))
+
+  return (
+    <section className="results" aria-labelledby="results-heading">
+      <h2 id="results-heading">Your result</h2>
+      <p className="score">
+        <strong>
+          {result.earnedMarks} / {result.maxMarks}
+        </strong>{' '}
+        marks
+      </p>
+      <ul className="type-breakdown">
+        {Object.entries(result.byType).map(([type, marks]) => (
+          <li key={type}>
+            {questionTypeLabels[type as keyof typeof questionTypeLabels]}: {marks.earned} / {marks.max}
+          </li>
+        ))}
+      </ul>
+      <p className="note">
+        This is a raw score for a mini practice set, not an IELTS band score. Results are not saved yet, so they will
+        be lost if you leave or reload this page.
+      </p>
+      <div className="actions">
+        <button type="button" onClick={onRetry}>
+          Try again
+        </button>
+        <a className="button button-secondary" href={hrefs.library}>
+          Back to practice sets
+        </a>
+      </div>
+
+      <ol className="review-list">
+        {result.items.map((itemResult) => {
+          const item = items.get(itemResult.itemId)!
+          return (
+            <li key={item.id} className={`review review-${itemResult.status}`}>
+              <h3>
+                {formatNumbers(item.numbers)} <span className="review-status">{statusText(itemResult)}</span>
+              </h3>
+              <p className="review-prompt">{item.prompt}</p>
+              <dl>
+                <dt>Your answer</dt>
+                <dd>{describeOptions(item, itemResult.selected)}</dd>
+                <dt>Correct answer</dt>
+                <dd>{describeOptions(item, item.answer)}</dd>
+              </dl>
+              <p>{item.explanation}</p>
+              {item.evidence.map((evidence) => (
+                <blockquote key={`${evidence.paragraphId}-${evidence.quote}`}>
+                  <p>“{evidence.quote}”</p>
+                  <footer>From: {passageTitles.get(evidence.paragraphId)}</footer>
+                </blockquote>
+              ))}
+            </li>
+          )
+        })}
+      </ol>
+    </section>
+  )
+}

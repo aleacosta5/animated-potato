@@ -1,0 +1,29 @@
+import { useEffect, useState } from 'react'
+
+export type Route = { name: 'library' } | { name: 'practice'; setId: string } | { name: 'not-found' }
+
+export function parseHash(hash: string): Route {
+  const path = hash.replace(/^#/, '') || '/'
+  if (path === '/') return { name: 'library' }
+  const practice = /^\/practice\/([^/]+)$/.exec(path)
+  if (practice) return { name: 'practice', setId: decodeURIComponent(practice[1]) }
+  return { name: 'not-found' }
+}
+
+export const hrefs = {
+  library: '#/',
+  practice: (setId: string) => `#/practice/${encodeURIComponent(setId)}`,
+}
+
+export function useHashRoute(): Route {
+  const [route, setRoute] = useState(() => parseHash(window.location.hash))
+  useEffect(() => {
+    const onChange = () => {
+      setRoute(parseHash(window.location.hash))
+      window.scrollTo(0, 0)
+    }
+    window.addEventListener('hashchange', onChange)
+    return () => window.removeEventListener('hashchange', onChange)
+  }, [])
+  return route
+}
