@@ -1,38 +1,129 @@
-# IELTS GT Reading Practice
+# IELTS GT Practice
 
-A focused practice tool for the IELTS General Training Reading test. Practice sets are original, IELTS-style
-exercises stored as version-controlled JSON and marked in the browser. The site is static and deploys to GitHub Pages.
+A focused practice tool for the IELTS General Training test. It is not a full course or a mock-test platform: each
+practice set is a short, original, IELTS-style exercise that you answer, submit and review against the evidence in
+the text.
 
-These are mini practice sets, not full tests, and scores are raw marks rather than IELTS band scores.
+Reading comes first. Listening, writing models and speaking prompts will follow in small, separate pull requests.
 
-## Development
+> Practice sets are mini sets, not full 40-question tests, and the score is a raw mark, not an IELTS band score.
 
-Requires Node.js 24 or later.
+## Features
+
+- Library of reading practice sets, sorted and labelled by IELTS GT section (1: everyday life, 2: workplace, 3: general
+  interest).
+- Passage and questions side by side on wide screens, stacked on phones, with Small, Medium and Large text size.
+- Multiple choice and "Choose TWO" questions, with a progress count and a warning before submitting unanswered items.
+- Marking in the browser after submit: total score, score by question type, and a per-question review showing your
+  answer, the correct answer, an explanation and the supporting quote from the passage.
+
+Results are not saved yet. Saved attempts, history and export/import are planned for the next release.
+
+## Tech stack
+
+| Area | Choice |
+|---|---|
+| App | React 19, TypeScript, Vite |
+| Content | JSON files validated with zod |
+| Tests | Vitest, jsdom, Testing Library |
+| Lint | oxlint |
+| Hosting | GitHub Pages, deployed by GitHub Actions |
+
+There is no backend or database. Content ships with the site, and marking happens in the browser.
+
+## Getting started
+
+Requires Node.js 24 or later (see `.nvmrc`).
 
 ```sh
 npm install
-npm run dev      # local dev server
-npm test         # unit, content and UI tests
-npm run lint
-npm run build    # production build in dist/
+npm run dev
 ```
+
+Open the URL Vite prints (usually http://localhost:5173/).
+
+| Script | Purpose |
+|---|---|
+| `npm run dev` | Development server with hot reload |
+| `npm test` | Unit, content-validation and UI tests |
+| `npm run lint` | oxlint, with warnings treated as errors |
+| `npm run build` | Type-check and build the static site into `dist/` |
+| `npm run preview` | Serve the production build locally |
+| `npm run check` | Lint, test and build, the same steps CI runs |
+
+## Project structure
+
+```text
+src/
+  content/
+    reading/*.json   Practice sets (the question bank)
+    schema.ts        zod schema: the content contract
+    validate.ts      Content quality rules beyond the schema
+    index.ts         Loads and validates every set at startup
+  pages/             Library, practice and not-found screens
+  components/        Passage, question and results views
+  scoring.ts         Marking rules
+  router.ts          Hash router
+.github/workflows/pages.yml   CI and Pages deployment
+```
+
+## How it works
+
+- **Routing.** URLs use the hash (`#/`, `#/practice/<set-id>`), and Vite builds with a relative base (`./`). Deep
+  links therefore work from the Pages subpath without server rewrites.
+- **Loading.** `src/content/index.ts` bundles every `reading/*.json` file at build time and checks it against the
+  schema when the app starts. A set that fails stops the app with an error naming the file. The quality rules below
+  run only in tests, so run `npm run check` before publishing content.
+- **Marking.** Each question number is worth one mark. A "Choose TWO" item covers two numbers and earns one mark per
+  correct option, in any order. Selecting more options than allowed scores zero for that item. Unanswered items score
+  zero.
 
 ## Adding a practice set
 
-Add a JSON file to `src/content/reading/`. The schema is defined in `src/content/schema.ts`.
+1. Create `src/content/reading/<set-id>.json`. The file name should match the set `id` (lowercase letters, digits and
+   hyphens).
+2. Follow the schema in `src/content/schema.ts`. Use `community-centre-notices.json` as a template.
+3. Run `npm test`, then try the set in `npm run dev`.
 
-- Each item covers one or more question numbers. A "Choose TWO" item covers two numbers and earns one mark per correct
-  option, in any order. Selecting more options than allowed scores zero.
-- Question numbers must run from 1 in order across the set.
-- Every item needs an explanation and at least one evidence quote copied exactly from a passage paragraph. For
-  multi-answer items, mark which correct option each quote `supports`.
-- Increase `version` whenever passages, options, answers or evidence change.
+Content rules, enforced by the schema and by `src/content/validate.ts` (run through `npm test`):
 
-`npm test` runs the content rules in `src/content/validate.ts`. Passing tests does not guarantee a good question:
-have someone answer each new set without the key and confirm each distractor is clearly wrong.
+- Set ids are unique across the library. Passage, paragraph, group and item ids are unique within a set.
+- Question numbers run from 1 in order across the set, with exactly one answer per question number.
+- Options are lettered A, B, C... in order, and option texts are unique. Answers are distinct existing options.
+- Single-choice items have 3 or 4 options. "Choose TWO" items cover at least two numbers and offer at least two more
+  options than answers.
+- Every item has an explanation and at least one evidence quote that references an existing paragraph and appears in
+  it word for word (differences in whitespace and straight or curly quotation marks are ignored). For multi-answer
+  items, each correct option needs a quote whose `supports` field names it.
+- In sets with four or more single-choice items, no single letter is the answer to more than half of them.
+
+Also:
+
+- Write original material. Do not copy passages or questions from published IELTS tests or books.
+- Increase `version` whenever passages, options, answers or evidence change. Saved attempts will rely on it. This is
+  not checked automatically, and neither is the file name matching the `id`.
+- Passing tests does not make a good question. Have someone answer each new set without the key and confirm each
+  distractor is clearly wrong.
 
 ## Deployment
 
-`.github/workflows/pages.yml` runs lint, tests and the build on pull requests and pushes to `main`, and deploys `main`
-to GitHub Pages. Before the first deployment, set **Settings → Pages → Build and deployment → Source** to
-**GitHub Actions**.
+`.github/workflows/pages.yml` runs lint, tests and the build on every pull request and on pushes to `main`. Pushes to
+`main` also deploy `dist/` to GitHub Pages.
+
+One-time setup: **Settings → Pages → Build and deployment → Source: GitHub Actions**. To redeploy without a new
+commit, run the workflow manually on `main` from the Actions tab.
+
+The site is then available at `https://<owner>.github.io/<repo>/`.
+
+Dependabot checks monthly. It groups npm minor and patch updates into one PR, opens npm major updates separately, and
+groups all GitHub Actions updates.
+
+## Roadmap
+
+1. Reading foundation: app, content model, one Section 1 set (this release).
+2. Saved attempts in the browser, history, and export/import of progress.
+3. More reading sets for Sections 2 and 3.
+4. More reading question types: True/False/Not Given and sentence completion.
+5. Listening practice with audio and transcripts.
+6. Writing: model Task 1 letters and Task 2 essays, with no automatic grading.
+7. Speaking: common Part 1, 2 and 3 topics and questions.

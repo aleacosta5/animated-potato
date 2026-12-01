@@ -65,7 +65,7 @@ export function PracticePage({ set }: { set: PracticeSet }) {
       </div>
 
       <div className="practice-layout">
-        <section className="passage-panel" aria-label="Reading passages">
+        <section className="passage-panel" aria-label="Reading passages" tabIndex={0}>
           <PassageView passages={set.stimulus.passages} />
         </section>
 

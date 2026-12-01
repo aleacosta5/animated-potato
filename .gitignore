@@ -1,24 +1,45 @@
+# Dependencies
+node_modules/
+
+# Build output (deployed by the Pages workflow, never committed)
+dist/
+dist-ssr/
+*.local
+
+# TypeScript and tool caches
+*.tsbuildinfo
+.vite/
+.eslintcache
+
+# Test output
+coverage/
+test-results/
+playwright-report/
+.playwright-mcp/
+
+# Environment files (the site has no secrets; keep it that way)
+.env
+.env.*
+!.env.example
+
 # Logs
-logs
+logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
-lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
-*.local
-
-# Editor directories and files
+# Editors
 .vscode/*
 !.vscode/extensions.json
-.idea
-.DS_Store
+.idea/
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
+
+# OS
+.DS_Store
+Thumbs.db

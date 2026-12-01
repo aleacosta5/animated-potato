@@ -58,7 +58,7 @@
     {
       "id": "opening-hours-mc",
       "type": "single-choice",
-      "instructions": "Questions 1–6. Choose the correct letter, A, B, C or D.",
+      "instructions": "Questions 1–6. Choose the correct letter.",
       "items": [
         {
           "id": "q1-saturday-closing",
