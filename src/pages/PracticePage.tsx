@@ -19,11 +19,21 @@ export function PracticePage({ set }: { set: PracticeSet }) {
 
   const questionPanel = useRef<HTMLElement>(null)
   const showingResults = phase === 'submitted'
+  const isFirstRender = useRef(true)
 
   // On wide screens the question panel scrolls independently, so reset it as well as the window.
+  // Submit and retry replace the focused button, so move focus to the start of the new content.
   useEffect(() => {
     questionPanel.current?.scrollTo?.(0, 0)
     window.scrollTo(0, 0)
+    if (isFirstRender.current) {
+      isFirstRender.current = false
+      return
+    }
+    const target = showingResults
+      ? questionPanel.current?.querySelector<HTMLElement>('#results-heading')
+      : questionPanel.current?.querySelector<HTMLElement>('input')
+    target?.focus({ preventScroll: true })
   }, [showingResults])
 
   const submit = () => {

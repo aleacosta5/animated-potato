@@ -30,7 +30,7 @@ export function ResultsView({ set, result, onRetry }: Props) {
 
   return (
     <section className="results" aria-labelledby="results-heading">
-      <h2 id="results-heading">Your result</h2>
+      <h2 id="results-heading" tabIndex={-1}>Your result</h2>
       <p className="score">
         <strong>
           {result.earnedMarks} / {result.maxMarks}

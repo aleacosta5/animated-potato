@@ -49,5 +49,9 @@ describe('PracticePage', () => {
 
     await user.click(screen.getByRole('button', { name: 'Submit answers' }))
     expect(screen.getByText('8 / 8')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Your result' })).toHaveFocus()
+
+    await user.click(screen.getByRole('button', { name: /Try again/ }))
+    expect(screen.getAllByRole('radio')[0]).toHaveFocus()
   })
 })

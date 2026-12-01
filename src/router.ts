@@ -6,7 +6,13 @@ export function parseHash(hash: string): Route {
   const path = hash.replace(/^#/, '') || '/'
   if (path === '/') return { name: 'library' }
   const practice = /^\/practice\/([^/]+)$/.exec(path)
-  if (practice) return { name: 'practice', setId: decodeURIComponent(practice[1]) }
+  if (practice) {
+    try {
+      return { name: 'practice', setId: decodeURIComponent(practice[1]) }
+    } catch {
+      return { name: 'not-found' }
+    }
+  }
   return { name: 'not-found' }
 }
 
