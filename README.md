@@ -33,7 +33,7 @@ There is no backend or database. Content ships with the site, and marking happen
 
 ## Getting started
 
-Requires Node.js 24 or later (see `.nvmrc`).
+Requires Node.js 24.15+ or 26+, the range supported by jsdom and Vitest. `.nvmrc` pins Node 24.
 
 ```sh
 npm install
