@@ -33,7 +33,7 @@ export function PracticePage({ set }: { set: PracticeSet }) {
     const target = showingResults
       ? questionPanel.current?.querySelector<HTMLElement>('#results-heading')
       : questionPanel.current?.querySelector<HTMLElement>('input')
-    target?.focus({ preventScroll: true })
+    target?.focus()
   }, [showingResults])
 
   const submit = () => {
