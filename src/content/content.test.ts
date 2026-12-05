@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { practiceSets } from '.'
+import { findPracticeSet, practiceSets } from '.'
 import type { PracticeSet } from './schema'
 import { practiceSetSchema } from './schema'
 import { validateLibrary, validatePracticeSet } from './validate'
@@ -15,7 +15,8 @@ describe('reading content', () => {
 })
 
 describe('validatePracticeSet', () => {
-  const base = practiceSets[0]
+  // A named fixture keeps these tests independent of library order; they rely on its shape (a Choose TWO group, several items).
+  const base = findPracticeSet('community-centre-notices')!
   const clone = (): PracticeSet => structuredClone(base)
 
   it('reports evidence quotes that are not in the passage', () => {
@@ -46,7 +47,7 @@ describe('validatePracticeSet', () => {
 
 describe('practiceSetSchema', () => {
   it('rejects whitespace-only evidence quotes', () => {
-    const set = structuredClone(practiceSets[0])
+    const set = structuredClone(findPracticeSet('community-centre-notices')!)
     set.questionGroups[0].items[0].evidence[0].quote = '   '
     expect(practiceSetSchema.safeParse(set).success).toBe(false)
   })
