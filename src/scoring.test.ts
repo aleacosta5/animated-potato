@@ -73,4 +73,12 @@ describe('set totals', () => {
     expect(countAnswered(set, { 'choose-two': ['B'] })).toEqual({ answered: 1, total: 3 })
     expect(countAnswered(set, { single: ['A'], 'choose-two': ['B', 'C'] })).toEqual({ answered: 3, total: 3 })
   })
+
+  it('ignores inherited Object members for item ids such as constructor', () => {
+    const protoSet = {
+      questionGroups: [{ id: 'g1', type: 'single-choice', instructions: '', items: [{ ...single, id: 'constructor' }] }],
+    } as unknown as PracticeSet
+    expect(countAnswered(protoSet, {})).toEqual({ answered: 0, total: 1 })
+    expect(scoreSet(protoSet, {}).items[0].status).toBe('unanswered')
+  })
 })

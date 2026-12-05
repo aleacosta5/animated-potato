@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { StrictMode } from 'react'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { findPracticeSet } from '../content'
 import { PracticePage } from './PracticePage'
@@ -53,5 +54,14 @@ describe('PracticePage', () => {
 
     await user.click(screen.getByRole('button', { name: /Try again/ }))
     expect(screen.getAllByRole('radio')[0]).toHaveFocus()
+  })
+
+  it('does not move focus when mounted under StrictMode', () => {
+    render(
+      <StrictMode>
+        <PracticePage set={set} />
+      </StrictMode>,
+    )
+    expect(document.body).toHaveFocus()
   })
 })

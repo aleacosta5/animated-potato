@@ -21,6 +21,11 @@ export interface SetResult {
   byType: Partial<Record<QuestionType, { earned: number; max: number }>>
 }
 
+/** Own-property lookup, so item ids such as `constructor` never read inherited Object members. */
+export function getSelection(responses: Responses, itemId: string): string[] | undefined {
+  return Object.hasOwn(responses, itemId) ? responses[itemId] : undefined
+}
+
 /**
  * Removes duplicates and ids that are not options for this item. Duplicates are
  * removed before the selection limit is checked.
@@ -60,7 +65,7 @@ export function scoreItem(item: QuestionItem, type: QuestionType, raw: readonly 
 
 export function scoreSet(set: PracticeSet, responses: Responses): SetResult {
   const items = set.questionGroups.flatMap((group) =>
-    group.items.map((item) => scoreItem(item, group.type, responses[item.id])),
+    group.items.map((item) => scoreItem(item, group.type, getSelection(responses, item.id))),
   )
   const byType: SetResult['byType'] = {}
   for (const result of items) {
@@ -82,7 +87,7 @@ export function countAnswered(set: PracticeSet, responses: Responses) {
   let total = 0
   for (const group of set.questionGroups) {
     for (const item of group.items) {
-      const { selected } = normalizeSelection(item, responses[item.id])
+      const { selected } = normalizeSelection(item, getSelection(responses, item.id))
       answered += Math.min(selected.length, item.numbers.length)
       total += item.numbers.length
     }

@@ -4,7 +4,7 @@ import { QuestionItemView } from '../components/QuestionItemView'
 import { ResultsView } from '../components/ResultsView'
 import type { PracticeSet, Responses } from '../content/schema'
 import { hrefs } from '../router'
-import { countAnswered, scoreSet } from '../scoring'
+import { countAnswered, getSelection, scoreSet } from '../scoring'
 
 type Phase = 'answering' | 'confirming' | 'submitted'
 const textSizes = ['Small', 'Medium', 'Large'] as const
@@ -19,17 +19,16 @@ export function PracticePage({ set }: { set: PracticeSet }) {
 
   const questionPanel = useRef<HTMLElement>(null)
   const showingResults = phase === 'submitted'
-  const isFirstRender = useRef(true)
+  // Compare with the previous phase rather than a first-render flag, because StrictMode reruns mount effects.
+  const previousShowingResults = useRef(showingResults)
 
   // On wide screens the question panel scrolls independently, so reset it as well as the window.
   // Submit and retry replace the focused button, so move focus to the start of the new content.
   useEffect(() => {
     questionPanel.current?.scrollTo?.(0, 0)
     window.scrollTo(0, 0)
-    if (isFirstRender.current) {
-      isFirstRender.current = false
-      return
-    }
+    if (previousShowingResults.current === showingResults) return
+    previousShowingResults.current = showingResults
     const target = showingResults
       ? questionPanel.current?.querySelector<HTMLElement>('#results-heading')
       : questionPanel.current?.querySelector<HTMLElement>('input')
@@ -97,7 +96,7 @@ export function PracticePage({ set }: { set: PracticeSet }) {
                       key={item.id}
                       item={item}
                       type={group.type}
-                      selected={responses[item.id] ?? []}
+                      selected={getSelection(responses, item.id) ?? []}
                       onChange={(selected) => {
                         setResponses((current) => ({ ...current, [item.id]: selected }))
                         if (phase === 'confirming') setPhase('answering')
