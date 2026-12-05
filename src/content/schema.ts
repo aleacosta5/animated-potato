@@ -1,16 +1,18 @@
 import { z } from 'zod'
 
 const slug = z.string().regex(/^[a-z0-9][a-z0-9-]*$/, 'Use lowercase letters, digits and hyphens')
+// Rejects whitespace-only text, which would otherwise match any passage as evidence.
+const text = z.string().trim().min(1)
 const optionId = z.string().regex(/^[A-Z]$/, 'Option ids are single capital letters')
 
 const optionSchema = z.object({
   id: optionId,
-  text: z.string().min(1),
+  text,
 })
 
 const evidenceSchema = z.object({
   paragraphId: slug,
-  quote: z.string().min(1),
+  quote: text,
   // For multi-answer items, the correct option this quote supports.
   supports: optionId.optional(),
 })
@@ -20,10 +22,10 @@ const evidenceSchema = z.object({
 const itemSchema = z.object({
   id: slug,
   numbers: z.array(z.number().int().positive()).min(1),
-  prompt: z.string().min(1),
+  prompt: text,
   options: z.array(optionSchema).min(2),
   answer: z.array(optionId).min(1),
-  explanation: z.string().min(1),
+  explanation: text,
   evidence: z.array(evidenceSchema).min(1),
 })
 
@@ -32,18 +34,18 @@ export const questionTypes = ['single-choice', 'multi-choice'] as const
 const questionGroupSchema = z.object({
   id: slug,
   type: z.enum(questionTypes),
-  instructions: z.string().min(1),
+  instructions: text,
   items: z.array(itemSchema).min(1),
 })
 
 const paragraphSchema = z.object({
   id: slug,
-  text: z.string().min(1),
+  text,
 })
 
 const passageSchema = z.object({
   id: slug,
-  title: z.string().min(1),
+  title: text,
   paragraphs: z.array(paragraphSchema).min(1),
 })
 
@@ -58,11 +60,11 @@ export const practiceSetSchema = z.object({
   skill: z.literal('reading'),
   module: z.literal('general-training'),
   section: z.union([z.literal(1), z.literal(2), z.literal(3)]),
-  title: z.string().min(1),
-  topic: z.string().min(1),
-  context: z.string().min(1),
+  title: text,
+  topic: text,
+  context: text,
   estimatedMinutes: z.number().int().positive(),
-  summary: z.string().min(1),
+  summary: text,
   stimulus: stimulusSchema,
   questionGroups: z.array(questionGroupSchema).min(1),
 })

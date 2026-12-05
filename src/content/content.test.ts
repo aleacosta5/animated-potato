@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { practiceSets } from '.'
 import type { PracticeSet } from './schema'
+import { practiceSetSchema } from './schema'
 import { validateLibrary, validatePracticeSet } from './validate'
 
 describe('reading content', () => {
@@ -40,5 +41,13 @@ describe('validatePracticeSet', () => {
     const set = clone()
     set.questionGroups[0].items[0].answer = ['Z']
     expect(validatePracticeSet(set)).toEqual([expect.stringContaining('answer "Z" is not an option')])
+  })
+})
+
+describe('practiceSetSchema', () => {
+  it('rejects whitespace-only evidence quotes', () => {
+    const set = structuredClone(practiceSets[0])
+    set.questionGroups[0].items[0].evidence[0].quote = '   '
+    expect(practiceSetSchema.safeParse(set).success).toBe(false)
   })
 })
