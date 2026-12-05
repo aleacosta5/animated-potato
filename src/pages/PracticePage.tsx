@@ -4,7 +4,7 @@ import { QuestionItemView } from '../components/QuestionItemView'
 import { ResultsView } from '../components/ResultsView'
 import type { PracticeSet, Responses } from '../content/schema'
 import { hrefs } from '../router'
-import { countAnswered, getSelection, scoreSet } from '../scoring'
+import { countAnswered, getSelection, normalizeSelection, scoreSet } from '../scoring'
 
 type Phase = 'answering' | 'confirming' | 'submitted'
 const textSizes = ['Small', 'Medium', 'Large'] as const
@@ -35,12 +35,32 @@ export function PracticePage({ set }: { set: PracticeSet }) {
     target?.focus()
   }, [showingResults])
 
+  // Opening or closing the unanswered-questions prompt also removes the focused button,
+  // so the handler records which element should receive focus after the next render.
+  const pendingFocusId = useRef<string | null>(null)
+  useEffect(() => {
+    if (!pendingFocusId.current) return
+    document.getElementById(pendingFocusId.current)?.focus()
+    pendingFocusId.current = null
+  }, [phase])
+
   const submit = () => {
     if (phase === 'answering' && progress.answered < progress.total) {
+      pendingFocusId.current = 'submit-anyway'
       setPhase('confirming')
       return
     }
     setPhase('submitted')
+  }
+
+  const keepWorking = () => {
+    const items = set.questionGroups.flatMap((group) => group.items)
+    const unanswered = items.find(
+      (item) => normalizeSelection(item, getSelection(responses, item.id)).selected.length < item.numbers.length,
+    )
+    const item = unanswered ?? items[0]
+    pendingFocusId.current = `${item.id}-${item.options[0].id}`
+    setPhase('answering')
   }
 
   const retry = () => {
@@ -118,8 +138,10 @@ export function PracticePage({ set }: { set: PracticeSet }) {
                       score zero.
                     </p>
                     <div className="actions">
-                      <button type="submit">Submit anyway</button>
-                      <button type="button" className="button-secondary" onClick={() => setPhase('answering')}>
+                      <button type="submit" id="submit-anyway">
+                        Submit anyway
+                      </button>
+                      <button type="button" className="button-secondary" onClick={keepWorking}>
                         Keep working
                       </button>
                     </div>

@@ -27,7 +27,12 @@ describe('PracticePage', () => {
 
     await user.click(screen.getByRole('button', { name: 'Submit answers' }))
     expect(screen.getByRole('alert')).toHaveTextContent('You have 6 unanswered questions')
+    expect(screen.getByRole('button', { name: 'Submit anyway' })).toHaveFocus()
 
+    await user.click(screen.getByRole('button', { name: 'Keep working' }))
+    expect(screen.getAllByRole('radio')[0]).toHaveFocus()
+
+    await user.click(screen.getByRole('button', { name: 'Submit answers' }))
     await user.click(screen.getByRole('button', { name: 'Submit anyway' }))
     expect(screen.getByText('1 / 8')).toBeInTheDocument()
     expect(screen.getByText('◐ Partly correct: 1 of 2 marks')).toBeInTheDocument()
@@ -54,6 +59,22 @@ describe('PracticePage', () => {
 
     await user.click(screen.getByRole('button', { name: /Try again/ }))
     expect(screen.getAllByRole('radio')[0]).toHaveFocus()
+  })
+
+  it('returns focus to the first unanswered question after Keep working', async () => {
+    const user = userEvent.setup()
+    render(<PracticePage set={set} />)
+
+    for (const group of set.questionGroups.filter((candidate) => candidate.type === 'single-choice')) {
+      for (const item of group.items) {
+        await user.click(document.getElementById(`${item.id}-${item.answer[0]}`)!)
+      }
+    }
+
+    await user.click(screen.getByRole('button', { name: 'Submit answers' }))
+    await user.click(screen.getByRole('button', { name: 'Keep working' }))
+    const chooseTwo = screen.getByRole('group', { name: /Questions 7–8/ })
+    expect(within(chooseTwo).getAllByRole('checkbox')[0]).toHaveFocus()
   })
 
   it('does not move focus when mounted under StrictMode', () => {
