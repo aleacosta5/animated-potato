@@ -20,9 +20,10 @@ interface Props {
   set: PracticeSet
   result: SetResult
   onRetry: () => void
+  saveError: string
 }
 
-export function ResultsView({ set, result, onRetry }: Props) {
+export function ResultsView({ set, result, onRetry, saveError }: Props) {
   const passageTitles = new Map(
     set.stimulus.passages.flatMap((passage) => passage.paragraphs.map((p) => [p.id, passage.title] as const)),
   )
@@ -45,9 +46,10 @@ export function ResultsView({ set, result, onRetry }: Props) {
         ))}
       </ul>
       <p className="note">
-        This is a raw score for a mini practice set, not an IELTS band score. Results are not saved yet, so they will
-        be lost if you leave or reload this page.
+        This is a raw score for a mini practice set, not an IELTS band score. Attempts are saved only in this browser.
+        Export a backup from attempt history to move them to another device.
       </p>
+      {saveError && <p role="alert">{saveError}</p>}
       <div className="actions">
         <button type="button" onClick={onRetry}>
           Try again
