@@ -1,9 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
+  attemptStoragePrefix,
+  getAttemptExport,
   mergeAttempts,
   parseAttemptArchive,
   readAttempts,
   saveAttempt,
+  sortAttempts,
   serializeAttemptArchive,
   type Attempt,
 } from './attempts'
@@ -39,6 +42,30 @@ describe('attempt history', () => {
     expect(readAttempts().map(({ id }) => id)).toEqual([second.id, first.id])
   })
 
+  it('stores each attempt independently so a concurrent save cannot replace another', () => {
+    saveAttempt(first)
+    saveAttempt(second)
+
+    expect(Object.keys(window.localStorage)).toHaveLength(2)
+    expect(readAttempts()).toHaveLength(2)
+  })
+
+  it('sorts timestamps by their instant, regardless of fractional precision', () => {
+    const wholeSecond = { ...first, completedAt: '2026-12-01T10:00:00Z' }
+    const fractionalSecond = { ...second, completedAt: '2026-12-01T10:00:00.500Z' }
+
+    expect(sortAttempts([wholeSecond, fractionalSecond]).map(({ id }) => id)).toEqual([second.id, first.id])
+  })
+
+  it('exports a fresh storage snapshot rather than a stale in-memory list', () => {
+    saveAttempt(first)
+    const staleView = readAttempts()
+    saveAttempt(second)
+
+    expect(staleView).toEqual([first])
+    expect(getAttemptExport().attempts).toEqual([second, first])
+  })
+
   it('exports and validates a versioned archive', () => {
     const archive = serializeAttemptArchive([first])
 
@@ -57,8 +84,8 @@ describe('attempt history', () => {
 
   it('reports invalid saved data instead of treating it as an empty history', () => {
     window.localStorage.setItem(
-      'ielts-gt-reading-attempts',
-      JSON.stringify({ format: 'wrong', version: 1, attempts: [] }),
+      `${attemptStoragePrefix}${first.id}`,
+      JSON.stringify({ ...first, maxMarks: 0 }),
     )
 
     expect(() => readAttempts()).toThrow('Saved attempt history is invalid')

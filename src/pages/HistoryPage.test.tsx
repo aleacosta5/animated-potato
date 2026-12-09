@@ -1,7 +1,14 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { readAttempts, serializeAttemptArchive, type Attempt } from '../attempts'
+import {
+  parseAttemptArchive,
+  readAttempts,
+  saveAttempt,
+  serializeAttemptArchive,
+  writeAttempts,
+  type Attempt,
+} from '../attempts'
 import { HistoryPage } from './HistoryPage'
 
 const attempt: Attempt = {
@@ -35,10 +42,7 @@ describe('HistoryPage', () => {
 
   it('rejects invalid files without replacing saved attempts', async () => {
     const user = userEvent.setup()
-    window.localStorage.setItem(
-      'ielts-gt-reading-attempts',
-      serializeAttemptArchive([attempt]),
-    )
+    writeAttempts([attempt])
     render(<HistoryPage />)
 
     const file = new File(['{"version":2}'], 'invalid.json', { type: 'application/json' })
@@ -50,7 +54,7 @@ describe('HistoryPage', () => {
 
   it('clears history only after confirmation', async () => {
     const user = userEvent.setup()
-    window.localStorage.setItem('ielts-gt-reading-attempts', serializeAttemptArchive([attempt]))
+    writeAttempts([attempt])
     vi.spyOn(window, 'confirm').mockReturnValue(false)
     render(<HistoryPage />)
 
@@ -60,5 +64,51 @@ describe('HistoryPage', () => {
     vi.mocked(window.confirm).mockReturnValue(true)
     await user.click(screen.getByRole('button', { name: 'Clear history' }))
     expect(readAttempts()).toEqual([])
+  })
+
+  it('refreshes the visible list when another tab saves an attempt', () => {
+    writeAttempts([attempt])
+    render(<HistoryPage />)
+    expect(screen.getAllByRole('listitem')).toHaveLength(1)
+
+    saveAttempt({ ...attempt, id: '00000000-0000-4000-8000-000000000002', completedAt: '2026-12-02T10:00:00Z' })
+    act(() => window.dispatchEvent(new Event('storage')))
+
+    expect(screen.getAllByRole('listitem')).toHaveLength(2)
+  })
+
+  it('exports the latest storage contents rather than the page’s initial snapshot', async () => {
+    const user = userEvent.setup()
+    writeAttempts([attempt])
+    render(<HistoryPage />)
+    saveAttempt({ ...attempt, id: '00000000-0000-4000-8000-000000000002', completedAt: '2026-12-02T10:00:00Z' })
+
+    let exportedBlob: Blob | undefined
+    const createObjectURL = Object.getOwnPropertyDescriptor(URL, 'createObjectURL')
+    const revokeObjectURL = Object.getOwnPropertyDescriptor(URL, 'revokeObjectURL')
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    Object.defineProperty(URL, 'createObjectURL', {
+      configurable: true,
+      value: (blob: Blob) => {
+        exportedBlob = blob
+        return 'blob:history-export'
+      },
+    })
+    Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: () => {} })
+
+    try {
+      await user.click(screen.getByRole('button', { name: 'Export history' }))
+      expect(await screen.findByRole('status')).toHaveTextContent('Exported 2 attempts')
+      expect(
+        parseAttemptArchive(await exportedBlob!.text()).map(({ id }) => id),
+      ).toEqual(['00000000-0000-4000-8000-000000000002', attempt.id])
+      await new Promise((resolve) => window.setTimeout(resolve, 1))
+    } finally {
+      click.mockRestore()
+      if (createObjectURL) Object.defineProperty(URL, 'createObjectURL', createObjectURL)
+      else Reflect.deleteProperty(URL, 'createObjectURL')
+      if (revokeObjectURL) Object.defineProperty(URL, 'revokeObjectURL', revokeObjectURL)
+      else Reflect.deleteProperty(URL, 'revokeObjectURL')
+    }
   })
 })

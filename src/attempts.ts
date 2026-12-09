@@ -29,7 +29,7 @@ export const attemptArchiveSchema = z
 export type Attempt = z.infer<typeof attemptSchema>
 export type AttemptArchive = z.infer<typeof attemptArchiveSchema>
 
-const storageKey = 'ielts-gt-reading-attempts'
+export const attemptStoragePrefix = 'ielts-gt-reading-attempt:'
 
 function archive(attempts: Attempt[]): AttemptArchive {
   return attemptArchiveSchema.parse({
@@ -40,31 +40,38 @@ function archive(attempts: Attempt[]): AttemptArchive {
 }
 
 export function sortAttempts(attempts: Attempt[]): Attempt[] {
-  return [...attempts].sort((a, b) => b.completedAt.localeCompare(a.completedAt))
+  return [...attempts].sort((a, b) => Date.parse(b.completedAt) - Date.parse(a.completedAt))
 }
 
 export function readAttempts(): Attempt[] {
-  const saved = window.localStorage.getItem(storageKey)
-  if (!saved) return []
+  const storage = window.localStorage
+  const keys = Object.keys(storage).filter((key) => key.startsWith(attemptStoragePrefix))
+  const attempts = keys.flatMap((key) => {
+    const saved = storage.getItem(key)
+    if (saved === null) return []
 
-  let parsed: unknown
-  try {
-    parsed = JSON.parse(saved)
-  } catch {
-    throw new Error('Saved attempt history is not valid JSON. Clear it before importing a backup.')
-  }
-  const result = attemptArchiveSchema.safeParse(parsed)
-  if (!result.success) throw new Error('Saved attempt history is invalid. Clear it before importing a backup.')
-  return sortAttempts(result.data.attempts)
+    let parsed: unknown
+    try {
+      parsed = JSON.parse(saved)
+    } catch {
+      throw new Error('Saved attempt history is not valid JSON. Clear it before importing a backup.')
+    }
+    const result = attemptSchema.safeParse(parsed)
+    if (!result.success) throw new Error('Saved attempt history is invalid. Clear it before importing a backup.')
+    return [result.data]
+  })
+  return sortAttempts(attempts)
 }
 
 export function writeAttempts(attempts: Attempt[]): void {
-  window.localStorage.setItem(storageKey, JSON.stringify(archive(attempts)))
+  for (const attempt of attempts) {
+    const validated = attemptSchema.parse(attempt)
+    window.localStorage.setItem(`${attemptStoragePrefix}${validated.id}`, JSON.stringify(validated))
+  }
 }
 
 export function saveAttempt(attempt: Attempt): void {
-  const existing = readAttempts()
-  writeAttempts([attempt, ...existing.filter(({ id }) => id !== attempt.id)])
+  writeAttempts([attempt])
 }
 
 export function mergeAttempts(existing: Attempt[], imported: Attempt[]): Attempt[] {
@@ -92,6 +99,14 @@ export function serializeAttemptArchive(attempts: Attempt[]): string {
   return JSON.stringify(archive(attempts), null, 2)
 }
 
+export function getAttemptExport(): { attempts: Attempt[]; contents: string } {
+  const attempts = readAttempts()
+  return { attempts, contents: serializeAttemptArchive(attempts) }
+}
+
 export function clearAttempts(): void {
-  window.localStorage.removeItem(storageKey)
+  const storage = window.localStorage
+  for (const key of Object.keys(storage)) {
+    if (key.startsWith(attemptStoragePrefix)) storage.removeItem(key)
+  }
 }

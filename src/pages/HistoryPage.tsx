@@ -1,10 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   clearAttempts,
+  getAttemptExport,
   mergeAttempts,
   parseAttemptArchive,
   readAttempts,
-  serializeAttemptArchive,
   writeAttempts,
   type Attempt,
 } from '../attempts'
@@ -31,9 +31,23 @@ export function HistoryPage() {
     setHistory((current) => ({ ...current, attempts: nextAttempts }))
   const setError = (nextError: string) => setHistory((current) => ({ ...current, error: nextError }))
 
+  useEffect(() => {
+    const refresh = () => {
+      try {
+        setHistory({ attempts: readAttempts(), error: '' })
+      } catch (caught) {
+        setHistory({ attempts: [], error: describeError(caught) })
+      }
+    }
+    window.addEventListener('storage', refresh)
+    return () => window.removeEventListener('storage', refresh)
+  }, [])
+
   const exportHistory = () => {
     try {
-      const file = new Blob([serializeAttemptArchive(attempts)], { type: 'application/json' })
+      const snapshot = getAttemptExport()
+      setAttempts(snapshot.attempts)
+      const file = new Blob([snapshot.contents], { type: 'application/json' })
       const url = URL.createObjectURL(file)
       const link = document.createElement('a')
       link.href = url
@@ -43,7 +57,9 @@ export function HistoryPage() {
       link.remove()
       window.setTimeout(() => URL.revokeObjectURL(url), 0)
       setError('')
-      setStatus(`Exported ${attempts.length} ${attempts.length === 1 ? 'attempt' : 'attempts'}.`)
+      setStatus(
+        `Exported ${snapshot.attempts.length} ${snapshot.attempts.length === 1 ? 'attempt' : 'attempts'}.`,
+      )
     } catch (caught) {
       setError(`Could not export history: ${describeError(caught)}`)
     }
@@ -63,8 +79,10 @@ export function HistoryPage() {
       const existing = readAttempts()
       const merged = mergeAttempts(existing, imported)
       writeAttempts(merged)
-      setAttempts(merged)
-      const added = merged.length - existing.length
+      setAttempts(readAttempts())
+      const existingIds = new Set(existing.map(({ id }) => id))
+      const addedIds = new Set(imported.filter(({ id }) => !existingIds.has(id)).map(({ id }) => id))
+      const added = addedIds.size
       setStatus(`Imported ${added} new ${added === 1 ? 'attempt' : 'attempts'}; existing attempts were kept.`)
     } catch (caught) {
       setError(`Could not import history: ${describeError(caught)}`)
