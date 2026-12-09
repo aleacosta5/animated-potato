@@ -1,0 +1,174 @@
+{
+  "id": "community-centre-notices",
+  "version": 1,
+  "skill": "reading",
+  "module": "general-training",
+  "section": 1,
+  "title": "Community Centre Notices",
+  "topic": "Local services and evening classes",
+  "context": "Everyday life",
+  "estimatedMinutes": 10,
+  "summary": "Opening hours, booking rules and an evening class advertisement from a local community centre.",
+  "stimulus": {
+    "kind": "text",
+    "passages": [
+      {
+        "id": "winter-hours",
+        "title": "Maplewood Community Centre: Winter Opening Hours",
+        "paragraphs": [
+          {
+            "id": "winter-hours-1",
+            "text": "From 2 December, the centre will open from 7 a.m. to 9 p.m. on weekdays and from 8 a.m. to 6 p.m. on Saturdays. The centre will be closed on Sundays until the end of February, when normal Sunday hours of 10 a.m. to 4 p.m. will resume."
+          },
+          {
+            "id": "winter-hours-2",
+            "text": "The swimming pool closes 30 minutes before the rest of the building each day so that staff can clean the changing rooms. Lane swimming for adults only is available from 7 a.m. to 9 a.m. on weekdays."
+          },
+          {
+            "id": "winter-hours-3",
+            "text": "Members can book fitness classes up to seven days in advance using the online booking system. Non-members may book only on the day of the class, either online or at reception, and pay a drop-in fee of $8 per class."
+          }
+        ]
+      },
+      {
+        "id": "evening-classes",
+        "title": "Evening Classes at Maplewood: Spring Term",
+        "paragraphs": [
+          {
+            "id": "evening-classes-1",
+            "text": "Beginner Photography (Tuesdays, 6:30–8:30 p.m.): Learn how to use the manual settings on your camera. You must bring your own digital camera; smartphones are not suitable for this course. Fee: $120 for eight weeks."
+          },
+          {
+            "id": "evening-classes-2",
+            "text": "Conversational Spanish (Wednesdays, 7–8:30 p.m.): A relaxed class for people who already know some basic Spanish. All course materials are included in the fee. Fee: $95 for ten weeks."
+          },
+          {
+            "id": "evening-classes-3",
+            "text": "Home Repairs for Beginners (Thursdays, 6–8 p.m.): Learn to fix a dripping tap, patch a hole in a wall and change a light fitting safely. Tools are provided, but please wear old clothes. Fee: $140 for six weeks."
+          },
+          {
+            "id": "evening-classes-4",
+            "text": "Enrolment opens on 6 January. Places are limited to twelve students per class and are offered in the order that payments are received. A full refund is available if you cancel at least five days before your course begins."
+          }
+        ]
+      }
+    ]
+  },
+  "questionGroups": [
+    {
+      "id": "opening-hours-mc",
+      "type": "single-choice",
+      "instructions": "Questions 1–6. Choose the correct letter.",
+      "items": [
+        {
+          "id": "q1-saturday-closing",
+          "numbers": [1],
+          "prompt": "On a Saturday in January, the centre closes at",
+          "options": [
+            { "id": "A", "text": "4 p.m." },
+            { "id": "B", "text": "6 p.m." },
+            { "id": "C", "text": "8 p.m." },
+            { "id": "D", "text": "9 p.m." }
+          ],
+          "answer": ["B"],
+          "explanation": "Winter hours start on 2 December, so they apply in January. On Saturdays the centre is open from 8 a.m. to 6 p.m. 4 p.m. is the normal Sunday closing time, and 9 p.m. is the weekday closing time.",
+          "evidence": [{ "paragraphId": "winter-hours-1", "quote": "from 8 a.m. to 6 p.m. on Saturdays" }]
+        },
+        {
+          "id": "q2-pool-closing",
+          "numbers": [2],
+          "prompt": "Why does the swimming pool close earlier than the rest of the building?",
+          "options": [
+            { "id": "A", "text": "to allow time for adult lane swimming" },
+            { "id": "B", "text": "because fewer people swim in the evening" },
+            { "id": "C", "text": "to reduce the cost of heating the water" },
+            { "id": "D", "text": "so that the changing rooms can be cleaned" }
+          ],
+          "answer": ["D"],
+          "explanation": "The notice says the pool closes early so that staff can clean the changing rooms. Adult lane swimming happens in the morning, and the notice does not mention evening numbers or heating costs.",
+          "evidence": [{ "paragraphId": "winter-hours-2", "quote": "so that staff can clean the changing rooms" }]
+        },
+        {
+          "id": "q3-non-member-booking",
+          "numbers": [3],
+          "prompt": "A person who is not a member wants to attend a fitness class. They",
+          "options": [
+            { "id": "A", "text": "can book up to seven days in advance." },
+            { "id": "B", "text": "must book at reception." },
+            { "id": "C", "text": "can only book on the day of the class." },
+            { "id": "D", "text": "can attend one class without paying." }
+          ],
+          "answer": ["C"],
+          "explanation": "Non-members may book only on the day of the class. Booking seven days ahead is for members. Non-members can book online or at reception, so reception is not required, and they pay an $8 fee.",
+          "evidence": [{ "paragraphId": "winter-hours-3", "quote": "Non-members may book only on the day of the class" }]
+        },
+        {
+          "id": "q4-own-equipment",
+          "numbers": [4],
+          "prompt": "Which course requires students to bring their own equipment?",
+          "options": [
+            { "id": "A", "text": "Beginner Photography" },
+            { "id": "B", "text": "Conversational Spanish" },
+            { "id": "C", "text": "Home Repairs for Beginners" }
+          ],
+          "answer": ["A"],
+          "explanation": "Photography students must bring their own digital camera. Spanish materials are included in the fee, and tools are provided for Home Repairs.",
+          "evidence": [{ "paragraphId": "evening-classes-1", "quote": "You must bring your own digital camera" }]
+        },
+        {
+          "id": "q5-spanish-level",
+          "numbers": [5],
+          "prompt": "The Conversational Spanish class is intended for people who",
+          "options": [
+            { "id": "A", "text": "have never studied Spanish." },
+            { "id": "B", "text": "already have some knowledge of Spanish." },
+            { "id": "C", "text": "are planning to travel to Spain." },
+            { "id": "D", "text": "need to use Spanish at work." }
+          ],
+          "answer": ["B"],
+          "explanation": "The class is for people who already know some basic Spanish, so complete beginners are not the target group. Travel and work are not mentioned.",
+          "evidence": [{ "paragraphId": "evening-classes-2", "quote": "for people who already know some basic Spanish" }]
+        },
+        {
+          "id": "q6-place-allocation",
+          "numbers": [6],
+          "prompt": "How are places on the evening classes allocated?",
+          "options": [
+            { "id": "A", "text": "to the first people who pay" },
+            { "id": "B", "text": "to everyone who enrols on 6 January" },
+            { "id": "C", "text": "to current members of the centre first" },
+            { "id": "D", "text": "by a random draw" }
+          ],
+          "answer": ["A"],
+          "explanation": "Places are offered in the order that payments are received. 6 January is only the date enrolment opens, and places are limited, so not everyone who enrols that day is guaranteed one.",
+          "evidence": [{ "paragraphId": "evening-classes-4", "quote": "offered in the order that payments are received" }]
+        }
+      ]
+    },
+    {
+      "id": "evening-classes-choose-two",
+      "type": "multi-choice",
+      "instructions": "Questions 7–8. Choose TWO letters, A–E.",
+      "items": [
+        {
+          "id": "q7-8-true-statements",
+          "numbers": [7, 8],
+          "prompt": "Which TWO statements about the evening classes are true?",
+          "options": [
+            { "id": "A", "text": "The photography course runs for more weeks than the other courses." },
+            { "id": "B", "text": "The Spanish course fee includes course materials." },
+            { "id": "C", "text": "Each class can take up to twelve students." },
+            { "id": "D", "text": "Students can get a full refund at any time before their course ends." },
+            { "id": "E", "text": "The home repairs course takes place on Tuesday evenings." }
+          ],
+          "answer": ["B", "C"],
+          "explanation": "Spanish materials are included in the fee, and places are limited to twelve students per class. Photography runs for eight weeks, but Spanish runs for ten. Refunds require cancelling at least five days before the course begins. Home Repairs is on Thursdays.",
+          "evidence": [
+            { "paragraphId": "evening-classes-2", "quote": "All course materials are included in the fee.", "supports": "B" },
+            { "paragraphId": "evening-classes-4", "quote": "Places are limited to twelve students per class", "supports": "C" }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,159 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { PassageView } from '../components/PassageView'
+import { QuestionItemView } from '../components/QuestionItemView'
+import { ResultsView } from '../components/ResultsView'
+import type { PracticeSet, Responses } from '../content/schema'
+import { hrefs } from '../router'
+import { countAnswered, getSelection, normalizeSelection, scoreSet } from '../scoring'
+
+type Phase = 'answering' | 'confirming' | 'submitted'
+const textSizes = ['Small', 'Medium', 'Large'] as const
+type TextSize = (typeof textSizes)[number]
+
+export function PracticePage({ set }: { set: PracticeSet }) {
+  const [responses, setResponses] = useState<Responses>({})
+  const [phase, setPhase] = useState<Phase>('answering')
+  const [textSize, setTextSize] = useState<TextSize>('Medium')
+  const progress = countAnswered(set, responses)
+  const result = useMemo(() => (phase === 'submitted' ? scoreSet(set, responses) : null), [phase, set, responses])
+
+  const questionPanel = useRef<HTMLElement>(null)
+  const showingResults = phase === 'submitted'
+  // Compare with the previous phase rather than a first-render flag, because StrictMode reruns mount effects.
+  const previousShowingResults = useRef(showingResults)
+
+  // On wide screens the question panel scrolls independently, so reset it as well as the window.
+  // Submit and retry replace the focused button, so move focus to the start of the new content.
+  useEffect(() => {
+    questionPanel.current?.scrollTo?.(0, 0)
+    window.scrollTo(0, 0)
+    if (previousShowingResults.current === showingResults) return
+    previousShowingResults.current = showingResults
+    const target = showingResults
+      ? questionPanel.current?.querySelector<HTMLElement>('#results-heading')
+      : questionPanel.current?.querySelector<HTMLElement>('input')
+    target?.focus()
+  }, [showingResults])
+
+  // Opening or closing the unanswered-questions prompt also removes the focused button,
+  // so the handler records which element should receive focus after the next render.
+  const pendingFocusId = useRef<string | null>(null)
+  useEffect(() => {
+    if (!pendingFocusId.current) return
+    document.getElementById(pendingFocusId.current)?.focus()
+    pendingFocusId.current = null
+  }, [phase])
+
+  const submit = () => {
+    if (phase === 'answering' && progress.answered < progress.total) {
+      pendingFocusId.current = 'submit-anyway'
+      setPhase('confirming')
+      return
+    }
+    setPhase('submitted')
+  }
+
+  const keepWorking = () => {
+    const items = set.questionGroups.flatMap((group) => group.items)
+    const unanswered = items.find(
+      (item) => normalizeSelection(item, getSelection(responses, item.id)).selected.length < item.numbers.length,
+    )
+    const item = unanswered ?? items[0]
+    pendingFocusId.current = `${item.id}-${item.options[0].id}`
+    setPhase('answering')
+  }
+
+  const retry = () => {
+    setResponses({})
+    setPhase('answering')
+  }
+
+  return (
+    <div className={`practice text-${textSize.toLowerCase()}`}>
+      <div className="practice-header">
+        <div>
+          <a href={hrefs.library}>← All practice sets</a>
+          <h1>{set.title}</h1>
+          <p className="set-meta">
+            Section {set.section} · {set.context} · Suggested time {set.estimatedMinutes} min
+          </p>
+        </div>
+        <div className="text-size" role="group" aria-label="Text size">
+          {textSizes.map((size) => (
+            <button
+              key={size}
+              type="button"
+              className="button-secondary"
+              aria-pressed={size === textSize}
+              onClick={() => setTextSize(size)}
+            >
+              {size}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="practice-layout">
+        <section className="passage-panel" aria-label="Reading passages" tabIndex={0}>
+          <PassageView passages={set.stimulus.passages} />
+        </section>
+
+        <section ref={questionPanel} className="question-panel" aria-label={result ? 'Results' : 'Questions'}>
+          {result ? (
+            <ResultsView set={set} result={result} onRetry={retry} />
+          ) : (
+            <form
+              onSubmit={(event) => {
+                event.preventDefault()
+                submit()
+              }}
+            >
+              {set.questionGroups.map((group) => (
+                <div key={group.id} className="question-group">
+                  <p className="instructions">{group.instructions}</p>
+                  {group.items.map((item) => (
+                    <QuestionItemView
+                      key={item.id}
+                      item={item}
+                      type={group.type}
+                      selected={getSelection(responses, item.id) ?? []}
+                      onChange={(selected) => {
+                        setResponses((current) => ({ ...current, [item.id]: selected }))
+                        if (phase === 'confirming') setPhase('answering')
+                      }}
+                    />
+                  ))}
+                </div>
+              ))}
+
+              <div className="submit-bar">
+                <p aria-live="polite">
+                  Answered {progress.answered} of {progress.total}
+                </p>
+                {phase === 'confirming' ? (
+                  <div className="confirm" role="alert">
+                    <p>
+                      You have {progress.total - progress.answered} unanswered{' '}
+                      {progress.total - progress.answered === 1 ? 'question' : 'questions'}. Unanswered questions
+                      score zero.
+                    </p>
+                    <div className="actions">
+                      <button type="submit" id="submit-anyway">
+                        Submit anyway
+                      </button>
+                      <button type="button" className="button-secondary" onClick={keepWorking}>
+                        Keep working
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <button type="submit">Submit answers</button>
+                )}
+              </div>
+            </form>
+          )}
+        </section>
+      </div>
+    </div>
+  )
+}
