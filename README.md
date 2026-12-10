@@ -118,6 +118,12 @@ The site is then available at `https://<owner>.github.io/<repo>/`.
 Dependabot checks monthly. It groups npm minor and patch updates into one PR, opens npm major updates separately, and
 groups all GitHub Actions updates.
 
+## Contributor and review guidance
+
+See [AGENTS.md](AGENTS.md) for repository conventions and lessons from PR review, including the regression-first
+workflow. [Specialized reviewer profiles](.github/agents/README.md) cover storage, accessibility, content/scoring,
+and tests/CI. They are opt-in and do not replace CI or Copilot PR review.
+
 ## Roadmap
 
 1. Reading foundation: app, content model, one Section 1 set (this release).
