@@ -19,4 +19,10 @@ describe('parseHash', () => {
     expect(parseHash('#/writing/a%20b')).toEqual({ name: 'writing-task', taskId: 'a b' })
     expect(parseHash('#/writing/%E0%A4')).toEqual({ name: 'not-found' })
   })
+
+  it('routes to the speaking list and decodes speaking topic ids', () => {
+    expect(parseHash('#/speaking')).toEqual({ name: 'speaking' })
+    expect(parseHash('#/speaking/a%20b')).toEqual({ name: 'speaking-topic', topicId: 'a b' })
+    expect(parseHash('#/speaking/%E0%A4')).toEqual({ name: 'not-found' })
+  })
 })

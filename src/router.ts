@@ -6,6 +6,8 @@ export type Route =
   | { name: 'practice'; setId: string }
   | { name: 'writing' }
   | { name: 'writing-task'; taskId: string }
+  | { name: 'speaking' }
+  | { name: 'speaking-topic'; topicId: string }
   | { name: 'not-found' }
 
 function decodeId(encoded: string): string | undefined {
@@ -21,6 +23,7 @@ export function parseHash(hash: string): Route {
   if (path === '/') return { name: 'library' }
   if (path === '/history') return { name: 'history' }
   if (path === '/writing') return { name: 'writing' }
+  if (path === '/speaking') return { name: 'speaking' }
   const practice = /^\/practice\/([^/]+)$/.exec(path)
   if (practice) {
     const setId = decodeId(practice[1])
@@ -31,6 +34,11 @@ export function parseHash(hash: string): Route {
     const taskId = decodeId(writing[1])
     return taskId === undefined ? { name: 'not-found' } : { name: 'writing-task', taskId }
   }
+  const speaking = /^\/speaking\/([^/]+)$/.exec(path)
+  if (speaking) {
+    const topicId = decodeId(speaking[1])
+    return topicId === undefined ? { name: 'not-found' } : { name: 'speaking-topic', topicId }
+  }
   return { name: 'not-found' }
 }
 
@@ -40,6 +48,8 @@ export const hrefs = {
   practice: (setId: string) => `#/practice/${encodeURIComponent(setId)}`,
   writing: '#/writing',
   writingTask: (taskId: string) => `#/writing/${encodeURIComponent(taskId)}`,
+  speaking: '#/speaking',
+  speakingTopic: (topicId: string) => `#/speaking/${encodeURIComponent(topicId)}`,
 }
 
 export function useHashRoute(): Route {

@@ -1,0 +1,15 @@
+{
+  "id": "p1-daily-routine",
+  "version": 1,
+  "skill": "speaking",
+  "module": "general-training",
+  "part": 1,
+  "title": "Daily routine",
+  "questions": [
+    "What is the busiest part of your day?",
+    "Do you prefer mornings or evenings? Why?",
+    "Has your daily routine changed recently?",
+    "What do you usually do to relax after a long day?",
+    "Would you like to change anything about your routine?"
+  ]
+}

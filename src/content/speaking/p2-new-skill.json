@@ -1,0 +1,24 @@
+{
+  "id": "p2-new-skill",
+  "version": 1,
+  "skill": "speaking",
+  "module": "general-training",
+  "part": 2,
+  "title": "A skill you learned",
+  "cueCard": {
+    "task": "Describe a skill you learned as an adult.",
+    "bullets": [
+      "what the skill is",
+      "how and where you learned it",
+      "how long it took you to learn"
+    ],
+    "finalPrompt": "and explain how this skill has been useful to you."
+  },
+  "discussion": [
+    "What skills do adults most need to learn today?",
+    "Is it easier to learn new skills as a child or as an adult? Why?",
+    "Should employers pay for their staff to learn new skills?",
+    "Do you think online courses are as effective as classes in person?",
+    "Which practical skills should schools teach that they do not teach now?"
+  ]
+}

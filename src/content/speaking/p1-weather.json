@@ -1,0 +1,15 @@
+{
+  "id": "p1-weather",
+  "version": 1,
+  "skill": "speaking",
+  "module": "general-training",
+  "part": 1,
+  "title": "Weather and seasons",
+  "questions": [
+    "What is the weather usually like where you live?",
+    "Which season do you like best? Why?",
+    "Does the weather affect your mood?",
+    "What do you like to do on a rainy day?",
+    "Would you like to live somewhere with a very different climate?"
+  ]
+}

@@ -4,7 +4,7 @@ A focused practice tool for the IELTS General Training test. It is not a full co
 practice set is a short, original, IELTS-style exercise that you answer, submit and review against the evidence in
 the text.
 
-Reading and writing models are available. Listening and speaking prompts will follow in small, separate pull requests.
+Reading, writing models and speaking prompts are available. Listening will follow in a separate pull request.
 
 > Practice sets are mini sets, not full 40-question tests, and the score is a raw mark, not an IELTS band score.
 
@@ -26,6 +26,10 @@ Writing has original Task 1 letters (formal, semi-formal and informal) and Task 
 first. When you are ready, reveal a model answer with its word count, a short note for each of the four public IELTS
 writing criteria, and useful phrases taken from the answer. Writing is not saved or marked, and the model answers have
 not been scored by an examiner.
+
+Speaking has Part 1 everyday topics and Part 2 cue cards with linked Part 3 discussion questions. Each cue card has
+a timer for 1 minute of preparation followed by up to 2 minutes of speaking. The site does not record, save or mark
+speech; practise out loud and record yourself on your phone if you want to listen back.
 
 ## Tech stack
 
@@ -66,11 +70,13 @@ src/
   content/
     reading/*.json   Practice sets (the question bank)
     writing/*.json   Writing prompts and model answers
+    speaking/*.json  Speaking topics and cue cards
     schema.ts        zod schema: the content contract
     validate.ts      Content quality rules beyond the schema
     index.ts         Loads and validates every set at startup
     writing.ts       Writing schema, rules and loader
-  pages/             Reading, history, writing and not-found screens
+    speaking.ts      Speaking schema, rules and loader
+  pages/             Reading, history, writing, speaking and not-found screens
   components/        Passage, question and results views
   scoring.ts         Marking rules
   router.ts          Hash router
@@ -79,8 +85,9 @@ src/
 
 ## How it works
 
-- **Routing.** URLs use the hash (`#/`, `#/practice/<set-id>`, `#/writing`, `#/writing/<task-id>`), and Vite
-  builds with a relative base (`./`). Deep links therefore work from the Pages subpath without server rewrites.
+- **Routing.** URLs use the hash (`#/`, `#/practice/<set-id>`, `#/writing`, `#/writing/<task-id>`, `#/speaking`,
+  `#/speaking/<topic-id>`), and Vite builds with a relative base (`./`). Deep links therefore work from the Pages
+  subpath without server rewrites.
 - **Loading.** `src/content/index.ts` bundles every `reading/*.json` file at build time and checks it against the
   schema when the app starts. A set that fails stops the app with an error naming the file. The quality rules below
   run only in tests, so run `npm run check` before publishing content.
@@ -135,6 +142,13 @@ Also:
 
 Write original prompts and answers. Notes should describe what the answer does; do not claim a band score.
 
+## Adding a speaking topic
+
+Create `src/content/speaking/<topic-id>.json` and run `npm test`. A Part 1 topic (`"part": 1`) has 4 to 6
+`questions`. A cue card (`"part": 2`) has a `cueCard` with a `task` starting "Describe", exactly three `bullets` and a
+`finalPrompt` starting "and explain", plus 4 to 6 Part 3 `discussion` questions on the same theme. Every question ends
+with a question mark, and no question may appear in more than one topic.
+
 ## Deployment
 
 `.github/workflows/pages.yml` runs lint, tests and the build on every pull request and on pushes to `main`. Pushes to
@@ -162,4 +176,4 @@ and tests/CI. They are opt-in and do not replace CI or Copilot PR review.
 4. True/False/Not Given and sentence completion: Tool Library Returns.
 5. Listening practice with audio and transcripts.
 6. Writing: model Task 1 letters and Task 2 essays, with no automatic grading (6 tasks so far).
-7. Speaking: common Part 1, 2 and 3 topics and questions.
+7. Speaking: common Part 1, 2 and 3 topics and questions, with a Part 2 timer (9 topics so far).
