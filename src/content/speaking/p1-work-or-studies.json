@@ -1,0 +1,15 @@
+{
+  "id": "p1-work-or-studies",
+  "version": 1,
+  "skill": "speaking",
+  "module": "general-training",
+  "part": 1,
+  "title": "Work or studies",
+  "questions": [
+    "Do you work or are you a student?",
+    "What do you like most about your job or your course?",
+    "Is there anything you would like to change about it?",
+    "How do you usually get to work or to your place of study?",
+    "Do you think you will do the same kind of work in five years? Why or why not?"
+  ]
+}

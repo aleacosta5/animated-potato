@@ -1,0 +1,24 @@
+{
+  "id": "p2-memorable-journey",
+  "version": 1,
+  "skill": "speaking",
+  "module": "general-training",
+  "part": 2,
+  "title": "A memorable journey",
+  "cueCard": {
+    "task": "Describe a journey that you remember well.",
+    "bullets": [
+      "where you were going",
+      "how you travelled",
+      "who you were with"
+    ],
+    "finalPrompt": "and explain why you remember this journey."
+  },
+  "discussion": [
+    "Why do people travel more now than in the past?",
+    "What are the advantages of travelling by train rather than by plane?",
+    "How could public transport be improved where you live?",
+    "Do you think people will travel less in the future? Why?",
+    "Is travelling alone better than travelling with others?"
+  ]
+}

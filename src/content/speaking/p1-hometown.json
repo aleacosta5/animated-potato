@@ -1,0 +1,15 @@
+{
+  "id": "p1-hometown",
+  "version": 1,
+  "skill": "speaking",
+  "module": "general-training",
+  "part": 1,
+  "title": "Your hometown",
+  "questions": [
+    "Where is your hometown?",
+    "What do you like about living there?",
+    "Has your hometown changed much since you were a child?",
+    "Is it a good place for young people to live? Why or why not?",
+    "What would you recommend a visitor see in your hometown?"
+  ]
+}

@@ -3,6 +3,7 @@ import { StrictMode } from 'react'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { practiceSets } from './content'
+import { speakingTopics } from './content/speaking'
 import { writingTasks } from './content/writing'
 import { hrefs } from './router'
 
@@ -46,6 +47,16 @@ describe('App navigation focus', () => {
     expect(screen.getByRole('heading', { level: 1, name: writingTasks[0].title })).toHaveFocus()
 
     navigate(hrefs.writingTask('missing'))
+    expect(screen.getByRole('heading', { level: 1, name: 'Page not found' })).toHaveFocus()
+
+    navigate(hrefs.speaking)
+    expect(screen.getByRole('heading', { level: 1, name: 'Speaking practice' })).toHaveFocus()
+    expect(screen.getByRole('link', { name: 'Speaking' })).toHaveAttribute('aria-current', 'page')
+
+    navigate(hrefs.speakingTopic(speakingTopics[0].id))
+    expect(screen.getByRole('heading', { level: 1, name: speakingTopics[0].title })).toHaveFocus()
+
+    navigate(hrefs.speakingTopic('missing'))
     expect(screen.getByRole('heading', { level: 1, name: 'Page not found' })).toHaveFocus()
   })
 })

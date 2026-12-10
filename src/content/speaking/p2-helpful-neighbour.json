@@ -1,0 +1,24 @@
+{
+  "id": "p2-helpful-neighbour",
+  "version": 1,
+  "skill": "speaking",
+  "module": "general-training",
+  "part": 2,
+  "title": "A helpful neighbour",
+  "cueCard": {
+    "task": "Describe a neighbour who has helped you.",
+    "bullets": [
+      "who this person is",
+      "how you know them",
+      "what they did to help you"
+    ],
+    "finalPrompt": "and explain how you felt about their help."
+  },
+  "discussion": [
+    "Do people know their neighbours as well as they used to?",
+    "What can local communities do to help people feel less isolated?",
+    "Is it better to live in a place where everyone knows each other? Why or why not?",
+    "Why do some people prefer not to ask others for help?",
+    "How can cities be designed to encourage people to meet?"
+  ]
+}

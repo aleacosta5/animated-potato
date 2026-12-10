@@ -106,8 +106,35 @@ button:hover,
   color: var(--text);
 }
 
-.writing-task {
+.writing-task,
+.speaking-topic {
   max-width: 70ch;
+}
+
+.cue-card {
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 0 1.25rem;
+  margin: 1rem 0;
+}
+
+.cue-card-task {
+  font-weight: 700;
+}
+
+.cue-timer {
+  margin: 1rem 0 2rem;
+}
+
+.timer-display {
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  margin: 0.5rem 0;
+}
+
+.speaking-questions li {
+  margin-bottom: 0.5rem;
 }
 
 .writing-prompt {

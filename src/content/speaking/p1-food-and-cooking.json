@@ -1,0 +1,15 @@
+{
+  "id": "p1-food-and-cooking",
+  "version": 1,
+  "skill": "speaking",
+  "module": "general-training",
+  "part": 1,
+  "title": "Food and cooking",
+  "questions": [
+    "What kind of food do you enjoy eating?",
+    "Do you often cook at home?",
+    "Who taught you to cook, if anyone?",
+    "Do you prefer eating at home or in restaurants? Why?",
+    "Is there any food you did not like as a child but enjoy now?"
+  ]
+}

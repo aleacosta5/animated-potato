@@ -1,0 +1,24 @@
+{
+  "id": "p2-useful-technology",
+  "version": 1,
+  "skill": "speaking",
+  "module": "general-training",
+  "part": 2,
+  "title": "Useful technology",
+  "cueCard": {
+    "task": "Describe a piece of technology that you use every day.",
+    "bullets": [
+      "what it is",
+      "when you started using it",
+      "what you use it for"
+    ],
+    "finalPrompt": "and explain how your life would be different without it."
+  },
+  "discussion": [
+    "How has technology changed the way people communicate?",
+    "Are older people disadvantaged by the move to online services?",
+    "Do people rely too much on their phones?",
+    "Should children have limits on how much time they spend using screens?",
+    "What kinds of jobs might be replaced by technology in the future?"
+  ]
+}
