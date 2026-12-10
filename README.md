@@ -128,9 +128,9 @@ and tests/CI. They are opt-in and do not replace CI or Copilot PR review.
 
 ## Roadmap
 
-1. Reading foundation: app, content model, one Section 1 set (this release).
-2. Saved attempts in the browser, history, and export/import of progress (this PR).
-3. More reading sets for Sections 2 and 3.
+1. Reading foundation: app, content model, one Section 1 set.
+2. Saved attempts in the browser, history, and export/import of progress.
+3. Reading sets for Sections 2 and 3: Museum Staff Notices and Mapping Shade in the City.
 4. More reading question types: True/False/Not Given and sentence completion.
 5. Listening practice with audio and transcripts.
 6. Writing: model Task 1 letters and Task 2 essays, with no automatic grading.
