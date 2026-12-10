@@ -10,10 +10,12 @@ import {
 } from '../attempts'
 import { hrefs } from '../router'
 
-const maxImportBytes = 5 * 1024 * 1024
+const maxImportBytes = 10 * 1024 * 1024
 
 function describeError(error: unknown): string {
-  return error instanceof Error ? error.message : 'An unexpected storage error occurred.'
+  return error instanceof Error || error instanceof DOMException
+    ? error.message
+    : 'An unexpected storage error occurred.'
 }
 
 export function HistoryPage() {
@@ -32,6 +34,7 @@ export function HistoryPage() {
   const setError = (nextError: string) => setHistory((current) => ({ ...current, error: nextError }))
 
   useEffect(() => {
+    let refreshTimer: number | undefined
     const refresh = () => {
       try {
         setHistory({ attempts: readAttempts(), error: '' })
@@ -39,8 +42,15 @@ export function HistoryPage() {
         setHistory({ attempts: [], error: describeError(caught) })
       }
     }
-    window.addEventListener('storage', refresh)
-    return () => window.removeEventListener('storage', refresh)
+    const scheduleRefresh = () => {
+      window.clearTimeout(refreshTimer)
+      refreshTimer = window.setTimeout(refresh, 50)
+    }
+    window.addEventListener('storage', scheduleRefresh)
+    return () => {
+      window.removeEventListener('storage', scheduleRefresh)
+      window.clearTimeout(refreshTimer)
+    }
   }, [])
 
   const exportHistory = () => {
@@ -70,7 +80,7 @@ export function HistoryPage() {
     setError('')
     if (!file) return
     if (file.size > maxImportBytes) {
-      setError('The selected file is too large. Import a history file smaller than 5 MB.')
+      setError('The selected file is too large. Import a history file no larger than 10 MB.')
       return
     }
 
@@ -85,7 +95,15 @@ export function HistoryPage() {
       const added = addedIds.size
       setStatus(`Imported ${added} new ${added === 1 ? 'attempt' : 'attempts'}; existing attempts were kept.`)
     } catch (caught) {
-      setError(`Could not import history: ${describeError(caught)}`)
+      try {
+        setAttempts(readAttempts())
+        setError(`Could not import history: ${describeError(caught)} Some attempts may have been imported.`)
+      } catch (refreshError) {
+        setAttempts([])
+        setError(
+          `Could not import history: ${describeError(caught)} Could not refresh saved attempts: ${describeError(refreshError)}`,
+        )
+      }
     }
   }
 
