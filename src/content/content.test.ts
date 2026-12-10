@@ -43,6 +43,24 @@ describe('validatePracticeSet', () => {
     set.questionGroups[0].items[0].answer = ['Z']
     expect(validatePracticeSet(set)).toEqual([expect.stringContaining('answer "Z" is not an option')])
   })
+
+  it('rejects nonstandard choices for True/False/Not Given', () => {
+    const set = structuredClone(findPracticeSet('tool-library-returns')!)
+    const group = set.questionGroups.find((candidate) => candidate.type === 'true-false-not-given')!
+    group.items[0].options[2].text = 'Unsure'
+    expect(validatePracticeSet(set)).toEqual([expect.stringContaining('options must be True, False, Not Given')])
+  })
+
+  it('requires completion answers to fit the word limit and appear as words in the evidence', () => {
+    const set = structuredClone(findPracticeSet('tool-library-returns')!)
+    const group = set.questionGroups.find((candidate) => candidate.type === 'sentence-completion')!
+    group.items[0].maxWords = 1
+    group.items[0].answer.push('return')
+    expect(validatePracticeSet(set)).toEqual([
+      expect.stringContaining('answer "returns tray" exceeds the word limit'),
+      expect.stringContaining('answer "return" is not in the cited evidence'),
+    ])
+  })
 })
 
 describe('practiceSetSchema', () => {

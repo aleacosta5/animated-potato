@@ -1,9 +1,11 @@
 import { z } from 'zod'
+import { maxCompletionLength } from './content/completion'
 
 const itemId = z.string().regex(/^[a-z0-9][a-z0-9-]*$/)
-const responseOption = z.string().regex(/^[A-Z]$/)
+const choiceResponse = z.array(z.string().regex(/^[A-Z]$/))
+const typedResponse = z.string().max(maxCompletionLength).refine((response) => response.trim().length > 0)
 
-export const attemptSchema = z
+const attemptFields = z
   .object({
     id: z.string().uuid(),
     setId: itemId,
@@ -13,28 +15,46 @@ export const attemptSchema = z
     completedAt: z.string().datetime(),
     earnedMarks: z.number().int().nonnegative(),
     maxMarks: z.number().int().positive(),
-    responses: z.record(itemId, z.array(responseOption)),
+    responses: z.record(itemId, z.union([choiceResponse, typedResponse])),
   })
   .strict()
-  .refine((attempt) => attempt.earnedMarks <= attempt.maxMarks)
 
-export const attemptArchiveSchema = z
+const validMarks = ({ earnedMarks, maxMarks }: { earnedMarks: number; maxMarks: number }) => earnedMarks <= maxMarks
+export const attemptSchema = attemptFields.refine(validMarks)
+const legacyAttemptSchema = attemptFields.extend({ responses: z.record(itemId, choiceResponse) }).refine(validMarks)
+
+const legacyArchiveSchema = z
   .object({
     format: z.literal('ielts-gt-reading-attempts'),
     version: z.literal(1),
-    attempts: z.array(attemptSchema),
+    attempts: z.array(legacyAttemptSchema),
   })
   .strict()
+
+export const attemptArchiveSchema = z.discriminatedUnion('version', [
+  legacyArchiveSchema,
+  legacyArchiveSchema.extend({ version: z.literal(2), attempts: z.array(attemptSchema) }),
+])
 
 export type Attempt = z.infer<typeof attemptSchema>
 export type AttemptArchive = z.infer<typeof attemptArchiveSchema>
 
 export const attemptStoragePrefix = 'ielts-gt-reading-attempt:'
+// An already-open tab running the old app must not see records it cannot parse.
+const typedAttemptStoragePrefix = 'ielts-gt-reading-attempt-v2:'
+
+function isAttemptKey(key: string): boolean {
+  return key.startsWith(attemptStoragePrefix) || key.startsWith(typedAttemptStoragePrefix)
+}
+
+function hasTypedResponse(attempt: Attempt): boolean {
+  return Object.values(attempt.responses).some((response) => typeof response === 'string')
+}
 
 function archive(attempts: Attempt[]): AttemptArchive {
   return attemptArchiveSchema.parse({
     format: 'ielts-gt-reading-attempts',
-    version: 1,
+    version: attempts.some(hasTypedResponse) ? 2 : 1,
     attempts: sortAttempts(attempts),
   })
 }
@@ -45,7 +65,7 @@ export function sortAttempts(attempts: Attempt[]): Attempt[] {
 
 export function readAttempts(): Attempt[] {
   const storage = window.localStorage
-  const keys = Object.keys(storage).filter((key) => key.startsWith(attemptStoragePrefix))
+  const keys = Object.keys(storage).filter(isAttemptKey)
   const attempts = keys.flatMap((key) => {
     const saved = storage.getItem(key)
     if (saved === null) return []
@@ -56,7 +76,8 @@ export function readAttempts(): Attempt[] {
     } catch {
       throw new Error('Saved attempt history is not valid JSON. Clear it before importing a backup.')
     }
-    const result = attemptSchema.safeParse(parsed)
+    const schema = key.startsWith(typedAttemptStoragePrefix) ? attemptSchema : legacyAttemptSchema
+    const result = schema.safeParse(parsed)
     if (!result.success) throw new Error('Saved attempt history is invalid. Clear it before importing a backup.')
     return [result.data]
   })
@@ -66,7 +87,8 @@ export function readAttempts(): Attempt[] {
 export function writeAttempts(attempts: Attempt[]): void {
   for (const attempt of attempts) {
     const validated = attemptSchema.parse(attempt)
-    window.localStorage.setItem(`${attemptStoragePrefix}${validated.id}`, JSON.stringify(validated))
+    const prefix = hasTypedResponse(validated) ? typedAttemptStoragePrefix : attemptStoragePrefix
+    window.localStorage.setItem(`${prefix}${validated.id}`, JSON.stringify(validated))
   }
 }
 
@@ -107,6 +129,6 @@ export function getAttemptExport(): { attempts: Attempt[]; contents: string } {
 export function clearAttempts(): void {
   const storage = window.localStorage
   for (const key of Object.keys(storage)) {
-    if (key.startsWith(attemptStoragePrefix)) storage.removeItem(key)
+    if (isAttemptKey(key)) storage.removeItem(key)
   }
 }

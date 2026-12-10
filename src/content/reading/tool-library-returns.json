@@ -1,0 +1,151 @@
+{
+  "id": "tool-library-returns",
+  "version": 1,
+  "skill": "reading",
+  "module": "general-training",
+  "section": 2,
+  "title": "Tool Library Returns",
+  "topic": "Handling loans at a lending library",
+  "context": "Workplace",
+  "estimatedMinutes": 9,
+  "summary": "Read a guide for volunteers at a tool library, then judge statements and complete sentences using words from the text.",
+  "stimulus": {
+    "kind": "text",
+    "passages": [
+      {
+        "id": "returns-guide",
+        "title": "Riverton Tool Library: A Guide to the Returns Desk",
+        "paragraphs": [
+          {
+            "id": "returns-guide-1",
+            "text": "The library lends tools to members for up to seven days. At the returns desk, scan the barcode on every tool individually, even if all the tools are on the same loan. For items supplied in a case, use the list inside the lid to check that all the pieces are present. Complete the return in the booking system only after you have finished that check. If a piece is missing, leave the loan open and ask the shift supervisor what to do next."
+          },
+          {
+            "id": "returns-guide-2",
+            "text": "A loan that is still open on the morning of its due date triggers an automatic reminder. If a member brings a tool back that afternoon, the return is still on time. If they think they returned it earlier, ask when they visited and check the desk log before referring the matter to the supervisor. The reminder by itself does not show who had the tool when it was sent."
+          },
+          {
+            "id": "returns-guide-3",
+            "text": "Put checked tools in the returns tray, not on the lending shelves. The next volunteer compares the tray with the desk log before putting the tools back on display. If a tool is damaged, complete its return as usual if no parts are missing, then attach a red tag and put it in the supervisor's cupboard instead of the tray. A red tag means that the tool must not be lent again until it has been checked."
+          },
+          {
+            "id": "returns-guide-4",
+            "text": "If a member wants proof that their loan is closed, print a loan receipt from the booking system. The desk log helps volunteers trace items but is not intended for members, as it includes details of other people's loans."
+          }
+        ]
+      }
+    ]
+  },
+  "questionGroups": [
+    {
+      "id": "returns-statements",
+      "type": "true-false-not-given",
+      "instructions": "Questions 1–3. Choose True if the statement agrees with the text, False if it contradicts the text, or Not Given if the text does not say.",
+      "items": [
+        {
+          "id": "q1-scan-separately",
+          "numbers": [1],
+          "prompt": "Tools borrowed on a single loan must still be scanned separately when they are returned.",
+          "options": [
+            { "id": "A", "text": "True" },
+            { "id": "B", "text": "False" },
+            { "id": "C", "text": "Not Given" }
+          ],
+          "answer": ["A"],
+          "explanation": "The guide requires a separate scan for each tool even when several tools belong to one loan.",
+          "evidence": [
+            {
+              "paragraphId": "returns-guide-1",
+              "quote": "At the returns desk, scan the barcode on every tool individually, even if all the tools are on the same loan."
+            }
+          ]
+        },
+        {
+          "id": "q2-check-before-closing",
+          "numbers": [2],
+          "prompt": "Volunteers should complete a return in the booking system before checking the contents of a tool case.",
+          "options": [
+            { "id": "A", "text": "True" },
+            { "id": "B", "text": "False" },
+            { "id": "C", "text": "Not Given" }
+          ],
+          "answer": ["B"],
+          "explanation": "The text gives the opposite order: check the contents first and only then complete the return.",
+          "evidence": [
+            {
+              "paragraphId": "returns-guide-1",
+              "quote": "For items supplied in a case, use the list inside the lid to check that all the pieces are present. Complete the return in the booking system only after you have finished that check."
+            }
+          ]
+        },
+        {
+          "id": "q3-reminder-email",
+          "numbers": [3],
+          "prompt": "The library sends its automatic loan reminders by email.",
+          "options": [
+            { "id": "A", "text": "True" },
+            { "id": "B", "text": "False" },
+            { "id": "C", "text": "Not Given" }
+          ],
+          "answer": ["C"],
+          "explanation": "The guide says when an automatic reminder is triggered but does not state how it is delivered. Nothing confirms or rules out email.",
+          "evidence": [
+            {
+              "paragraphId": "returns-guide-2",
+              "quote": "A loan that is still open on the morning of its due date triggers an automatic reminder."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "returns-completion",
+      "type": "sentence-completion",
+      "instructions": "Questions 4–6. Complete each sentence with words from the text.",
+      "items": [
+        {
+          "id": "q4-waiting-area",
+          "numbers": [4],
+          "prompt": "While they wait to be put back on display, tools in good condition should be kept in the ___.",
+          "maxWords": 2,
+          "answer": ["returns tray"],
+          "explanation": "Checked tools go into the returns tray until the next volunteer matches them to the desk log.",
+          "evidence": [
+            {
+              "paragraphId": "returns-guide-3",
+              "quote": "Put checked tools in the returns tray, not on the lending shelves."
+            }
+          ]
+        },
+        {
+          "id": "q5-damage-marker",
+          "numbers": [5],
+          "prompt": "A volunteer attaches a ___ to a damaged tool to stop it from being lent again before it is checked.",
+          "maxWords": 2,
+          "answer": ["red tag"],
+          "explanation": "The red tag warns staff not to lend the tool again until it has been checked.",
+          "evidence": [
+            {
+              "paragraphId": "returns-guide-3",
+              "quote": "A red tag means that the tool must not be lent again until it has been checked."
+            }
+          ]
+        },
+        {
+          "id": "q6-proof-of-return",
+          "numbers": [6],
+          "prompt": "To show a member that their loan is closed, a volunteer can print a ___.",
+          "maxWords": 2,
+          "answer": ["loan receipt"],
+          "explanation": "The booking system prints a loan receipt. Volunteers do not use the desk log as proof for members.",
+          "evidence": [
+            {
+              "paragraphId": "returns-guide-4",
+              "quote": "If a member wants proof that their loan is closed, print a loan receipt from the booking system."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

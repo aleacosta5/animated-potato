@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
   attemptStoragePrefix,
+  clearAttempts,
   getAttemptExport,
   mergeAttempts,
   parseAttemptArchive,
@@ -69,12 +70,51 @@ describe('attempt history', () => {
   it('exports and validates a versioned archive', () => {
     const archive = serializeAttemptArchive([first])
 
+    expect(JSON.parse(archive)).toHaveProperty('version', 1)
     expect(parseAttemptArchive(archive)).toEqual([first])
     expect(() => parseAttemptArchive('{')).toThrow('not valid JSON')
     expect(() => parseAttemptArchive(JSON.stringify({ version: 2, attempts: [] }))).toThrow(
       'not a valid IELTS reading history export',
     )
   })
+
+  it('round-trips typed answers with older choice-only attempts', () => {
+    const legacy = { format: 'ielts-gt-reading-attempts', version: 1, attempts: [first] }
+    const [imported] = parseAttemptArchive(JSON.stringify(legacy))
+    const typed: Attempt = { ...second, responses: { statement: ['C'], location: 'Side room' } }
+    saveAttempt(imported)
+    saveAttempt(typed)
+
+    const exported = getAttemptExport()
+    expect(exported.attempts).toEqual([typed, first])
+    expect(JSON.parse(exported.contents)).toHaveProperty('version', 2)
+    expect(parseAttemptArchive(exported.contents)).toEqual([typed, first])
+    expect(() => parseAttemptArchive(JSON.stringify({ ...legacy, attempts: [typed] }))).toThrow(
+      'not a valid IELTS reading history export',
+    )
+  })
+
+  it('keeps choice-only history readable in a tab running the previous version', () => {
+    const typed: Attempt = { ...second, responses: { location: 'Side room' } }
+    saveAttempt(first)
+    saveAttempt(typed)
+
+    const oldTabRecords = Object.keys(window.localStorage)
+      .filter((key) => key.startsWith(attemptStoragePrefix))
+      .map((key) => JSON.parse(window.localStorage.getItem(key)!))
+    expect(oldTabRecords).toEqual([first])
+    expect(readAttempts()).toEqual([typed, first])
+    clearAttempts()
+    expect(window.localStorage).toHaveLength(0)
+  })
+
+  it.each([{ response: '   ' }, { response: 'x'.repeat(201) }, { response: ['side room'] }])(
+    'rejects an invalid stored response $response',
+    ({ response }) => {
+      expect(() => saveAttempt({ ...first, responses: { location: response } })).toThrow()
+      expect(readAttempts()).toEqual([])
+    },
+  )
 
   it('merges by ID without replacing existing attempts', () => {
     const duplicateWithChangedScore = { ...first, earnedMarks: 0 }

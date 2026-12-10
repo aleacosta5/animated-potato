@@ -12,8 +12,7 @@ export function LibraryPage() {
       </p>
       <p className="format-note">
         These are <strong>mini practice sets</strong>, shorter than the real General Training Reading test (3 sections,
-        40 questions, 60 minutes). They currently use multiple-choice questions only. Scores are raw marks, not IELTS
-        band scores.
+        40 questions, 60 minutes). Scores are raw marks, not IELTS band scores.
       </p>
       <ul className="set-list">
         {practiceSets.map((set) => {

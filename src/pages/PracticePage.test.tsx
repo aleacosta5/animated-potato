@@ -80,6 +80,51 @@ describe('PracticePage', () => {
     expect(within(chooseTwo).getAllByRole('checkbox')[0]).toHaveFocus()
   })
 
+  it('reviews and saves a mixed attempt, treating whitespace-only text as unanswered', async () => {
+    const user = userEvent.setup()
+    const mixed = findPracticeSet('tool-library-returns')!
+    render(<PracticePage set={mixed} />)
+
+    for (const [index, label] of ['True', 'False', 'Not Given'].entries()) {
+      const question = screen.getByRole('group', { name: new RegExp(`^Question ${index + 1}`) })
+      await user.click(within(question).getByRole('radio', { name: label }))
+    }
+
+    const firstText = screen.getByRole('textbox', { name: /^Question 4/ })
+    expect(firstText).toHaveAccessibleDescription('No more than 2 words.')
+    await user.type(firstText, '   ')
+    expect(screen.getByText('Answered 3 of 6')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Submit answers' }))
+    await user.click(screen.getByRole('button', { name: 'Keep working' }))
+    expect(firstText).toHaveFocus()
+
+    await user.clear(firstText)
+    await user.type(firstText, 'RETURNS   TRAY')
+    await user.type(screen.getByRole('textbox', { name: /^Question 5/ }), 'the red tag')
+    await user.type(screen.getByRole('textbox', { name: /^Question 6/ }), '   ')
+    expect(screen.getByText('Answered 5 of 6')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Submit answers' }))
+    await user.click(screen.getByRole('button', { name: 'Submit anyway' }))
+    expect(screen.getByRole('heading', { name: 'Your result' })).toHaveFocus()
+    expect(screen.getByText('4 / 6')).toBeInTheDocument()
+    expect(screen.getByText('True / False / Not Given: 3 / 3')).toBeInTheDocument()
+    expect(screen.getByText('Sentence completion: 1 / 3')).toBeInTheDocument()
+    expect(screen.getByText('Your answer exceeds the word limit.')).toBeInTheDocument()
+    expect(screen.getByText('the red tag', { exact: true })).toBeInTheDocument()
+    expect(readAttempts().map(({ responses }) => responses)).toEqual([{
+      'q1-scan-separately': ['A'],
+      'q2-check-before-closing': ['B'],
+      'q3-reminder-email': ['C'],
+      'q4-waiting-area': 'RETURNS   TRAY',
+      'q5-damage-marker': 'the red tag',
+    }])
+
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(screen.getByRole('textbox', { name: /^Question 4/ })).toHaveValue('')
+    expect(screen.getAllByRole('radio')[0]).toHaveFocus()
+  })
+
   it('shows a save error without blocking results when browser storage is unavailable', async () => {
     const user = userEvent.setup()
     const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {

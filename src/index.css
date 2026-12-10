@@ -282,6 +282,7 @@ button:hover,
 }
 
 .question {
+  min-width: 0;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 0.75rem 1rem 1rem;
@@ -315,6 +316,15 @@ button:hover,
   margin: 0.25rem 0;
   font-size: 0.9rem;
   color: var(--muted);
+}
+
+.completion-input {
+  width: 100%;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--muted);
+  border-radius: var(--radius);
+  font: inherit;
+  color: inherit;
 }
 
 .options {
@@ -435,6 +445,7 @@ button:hover,
 
 .review dd {
   margin: 0 0 0.5rem;
+  overflow-wrap: anywhere;
 }
 
 blockquote {

@@ -1,3 +1,4 @@
+import { countCompletionWords, normalizeCompletionAnswer } from './completion'
 import type { PracticeSet } from './schema'
 
 /** Normalizes typographic quotes and whitespace so evidence can be matched reliably. */
@@ -12,6 +13,13 @@ export function normalizeText(text: string): string {
 function findDuplicates(values: string[]): string[] {
   const seen = new Set<string>()
   return [...new Set(values.filter((value) => seen.has(value) || !seen.add(value)))]
+}
+
+function hasAnswerPhrase(quote: string, answer: string): boolean {
+  const escaped = normalizeCompletionAnswer(normalizeText(answer)).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return new RegExp(`(?:^|[^\\p{L}\\p{M}\\p{N}-])${escaped}(?![\\p{L}\\p{M}\\p{N}-])`, 'u').test(
+    normalizeCompletionAnswer(normalizeText(quote)),
+  )
 }
 
 /** Checks rules the schema cannot express. Returns readable problems, or none. */
@@ -41,33 +49,51 @@ export function validatePracticeSet(set: PracticeSet): string[] {
 
   for (const { group, item } of items) {
     const where = `item "${item.id}"`
-    const optionIds = item.options.map((option) => option.id)
-
-    if (optionIds.some((id, index) => id !== String.fromCharCode(65 + index))) {
-      report(`${where} options must be lettered A, B, C... in order`)
-    }
-    for (const duplicate of findDuplicates(item.options.map((o) => normalizeText(o.text).toLowerCase()))) {
-      report(`${where} repeats option text "${duplicate}"`)
-    }
-    for (const duplicate of findDuplicates(item.answer)) report(`${where} repeats answer "${duplicate}"`)
-    for (const answer of item.answer) {
-      if (!optionIds.includes(answer)) report(`${where} answer "${answer}" is not an option`)
-    }
-    if (item.answer.length !== item.numbers.length) {
-      report(`${where} needs one answer per question number`)
-    }
-
-    if (group.type === 'single-choice') {
-      if (item.numbers.length !== 1) report(`${where} single-choice items cover one question number`)
-      if (item.options.length < 3 || item.options.length > 4) report(`${where} single-choice items need 3-4 options`)
-    } else {
-      if (item.numbers.length < 2) report(`${where} multi-choice items cover at least two question numbers`)
-      if (item.options.length < item.numbers.length + 2) {
-        report(`${where} needs at least ${item.numbers.length + 2} options so the answer is not obvious`)
+    if ('maxWords' in item) {
+      for (const duplicate of findDuplicates(item.answer.map(normalizeCompletionAnswer))) {
+        report(`${where} repeats answer "${duplicate}"`)
       }
       for (const answer of item.answer) {
-        if (!item.evidence.some((evidence) => evidence.supports === answer)) {
-          report(`${where} has no evidence supporting answer "${answer}"`)
+        if (countCompletionWords(answer) > item.maxWords) report(`${where} answer "${answer}" exceeds the word limit`)
+        if (!item.evidence.some(({ quote }) => hasAnswerPhrase(quote, answer))) {
+          report(`${where} answer "${answer}" is not in the cited evidence`)
+        }
+      }
+    } else {
+      const optionIds = item.options.map((option) => option.id)
+      if (optionIds.some((id, index) => id !== String.fromCharCode(65 + index))) {
+        report(`${where} options must be lettered A, B, C... in order`)
+      }
+      for (const duplicate of findDuplicates(item.options.map((o) => normalizeText(o.text).toLowerCase()))) {
+        report(`${where} repeats option text "${duplicate}"`)
+      }
+      for (const duplicate of findDuplicates(item.answer)) report(`${where} repeats answer "${duplicate}"`)
+      for (const answer of item.answer) {
+        if (!optionIds.includes(answer)) report(`${where} answer "${answer}" is not an option`)
+      }
+      if (item.answer.length !== item.numbers.length) {
+        report(`${where} needs one answer per question number`)
+      }
+
+      if (group.type === 'multi-choice') {
+        if (item.numbers.length < 2) report(`${where} multi-choice items cover at least two question numbers`)
+        if (item.options.length < item.numbers.length + 2) {
+          report(`${where} needs at least ${item.numbers.length + 2} options so the answer is not obvious`)
+        }
+        for (const answer of item.answer) {
+          if (!item.evidence.some((evidence) => evidence.supports === answer)) {
+            report(`${where} has no evidence supporting answer "${answer}"`)
+          }
+        }
+      } else {
+        if (item.numbers.length !== 1) report(`${where} ${group.type} items cover one question number`)
+        if (group.type === 'true-false-not-given') {
+          const labels = ['True', 'False', 'Not Given']
+          if (item.options.length !== labels.length || labels.some((label, index) => item.options[index].text !== label)) {
+            report(`${where} options must be True, False, Not Given, in that order`)
+          }
+        } else if (item.options.length < 3 || item.options.length > 4) {
+          report(`${where} single-choice items need 3-4 options`)
         }
       }
     }
@@ -79,7 +105,7 @@ export function validatePracticeSet(set: PracticeSet): string[] {
       } else if (!paragraph.includes(normalizeText(evidence.quote))) {
         report(`${where} evidence quote not found in "${evidence.paragraphId}": "${evidence.quote}"`)
       }
-      if (evidence.supports !== undefined && !item.answer.includes(evidence.supports)) {
+      if (evidence.supports !== undefined && ('maxWords' in item || !item.answer.includes(evidence.supports))) {
         report(`${where} evidence supports "${evidence.supports}", which is not a correct answer`)
       }
     }

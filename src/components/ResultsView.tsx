@@ -1,4 +1,4 @@
-import type { PracticeSet, QuestionItem } from '../content/schema'
+import type { PracticeSet, QuestionItem, QuestionType } from '../content/schema'
 import { questionTypeLabels } from '../content/schema'
 import { hrefs } from '../router'
 import { formatNumbers, type ItemResult, type SetResult } from '../scoring'
@@ -11,9 +11,13 @@ const statusText = (result: ItemResult) =>
     unanswered: '– Not answered',
   })[result.status]
 
-function describeOptions(item: QuestionItem, ids: string[]) {
-  if (ids.length === 0) return 'No answer'
-  return ids.map((id) => `${id}: ${item.options.find((option) => option.id === id)?.text ?? id}`).join('; ')
+function describeAnswers(item: QuestionItem, type: QuestionType, values: string[]) {
+  if (values.length === 0) return 'No answer'
+  if ('maxWords' in item) return values.join(' / ')
+  return values.map((id) => {
+    const text = item.options.find((option) => option.id === id)?.text ?? id
+    return type === 'true-false-not-given' ? text : `${id}: ${text}`
+  }).join('; ')
 }
 
 interface Props {
@@ -70,10 +74,11 @@ export function ResultsView({ set, result, onRetry, saveError }: Props) {
               <p className="review-prompt">{item.prompt}</p>
               <dl>
                 <dt>Your answer</dt>
-                <dd>{describeOptions(item, itemResult.selected)}</dd>
+                <dd>{describeAnswers(item, itemResult.type, itemResult.selected)}</dd>
                 <dt>Correct answer</dt>
-                <dd>{describeOptions(item, item.answer)}</dd>
+                <dd>{describeAnswers(item, itemResult.type, item.answer)}</dd>
               </dl>
+              {'maxWords' in item && itemResult.overLimit && <p>Your answer exceeds the word limit.</p>}
               <p>{item.explanation}</p>
               {item.evidence.map((evidence) => (
                 <blockquote key={`${evidence.paragraphId}-${evidence.quote}`}>
