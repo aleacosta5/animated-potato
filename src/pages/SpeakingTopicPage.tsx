@@ -41,8 +41,11 @@ function CueCardTimer() {
       const current = Date.now()
       setNow(current)
       if (current < endsAt) return
-      if (phase === 'preparing') start('speaking', current)
-      else setPhase('done')
+      // A delayed callback must follow the original schedule, so the talk starts at the preparation deadline.
+      if (phase === 'preparing' && current < endsAt + speakingTimings.talkSeconds * 1000) {
+        start('speaking', endsAt)
+        setNow(current)
+      } else setPhase('done')
     }, 250)
     return () => window.clearInterval(interval)
   }, [phase, endsAt])

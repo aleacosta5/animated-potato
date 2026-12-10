@@ -62,6 +62,32 @@ describe('SpeakingTopicPage', () => {
     expect(screen.getByRole('timer')).toHaveTextContent('Preparation: 1:00')
   })
 
+  it('keeps the original schedule when interval callbacks are delayed', async () => {
+    const { user, button } = setup()
+    await user.click(button)
+    const startedAt = Date.now()
+
+    // Jump the clock without running the intervening callbacks, as a throttled background tab would.
+    vi.setSystemTime(startedAt + 90_000)
+    act(() => vi.advanceTimersByTime(250))
+    expect(screen.getByRole('timer')).toHaveTextContent('Speaking: 1:30')
+
+    vi.setSystemTime(startedAt + 240_000)
+    act(() => vi.advanceTimersByTime(250))
+    expect(screen.getByRole('status')).toHaveTextContent('Time is up')
+    expect(screen.queryByRole('timer')).not.toBeInTheDocument()
+  })
+
+  it('finishes immediately when both phases elapse before a delayed callback', async () => {
+    const { user, button } = setup()
+    await user.click(button)
+
+    vi.setSystemTime(Date.now() + 240_000)
+    act(() => vi.advanceTimersByTime(250))
+    expect(screen.getByRole('status')).toHaveTextContent('Time is up')
+    expect(button).toHaveAccessibleName('Practise again')
+  })
+
   it('clears the countdown interval when the page is closed', async () => {
     const user = userEvent.setup()
     const page = render(<SpeakingTopicPage topic={cueCard} />)
