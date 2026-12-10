@@ -14,6 +14,8 @@ Check:
 - The initial failure is for the reported gap, not missing setup, an unrelated exception or a leaked mock.
 - Async/race tests control the relevant interleaving; performance tests measure the claimed bound; boundary tests use
   realistic output shapes/sizes rather than only constants or implementation details.
+- Timed flows follow their original schedule after delayed callbacks; tests jump the clock past intermediate ticks
+  rather than only advancing in small steps.
 - Test fixtures do not depend on unrelated content order; mocks, timers, storage and mounted UI are isolated.
 - Advertised Node engines satisfy dependency engines, and `.nvmrc` matches CI's configured runtime.
 - Failures are attributed to the actual build/test/deploy step. Pages configuration errors are not evidence of
