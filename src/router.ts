@@ -1,10 +1,15 @@
 import { useEffect, useState } from 'react'
 
-export type Route = { name: 'library' } | { name: 'practice'; setId: string } | { name: 'not-found' }
+export type Route =
+  | { name: 'library' }
+  | { name: 'history' }
+  | { name: 'practice'; setId: string }
+  | { name: 'not-found' }
 
 export function parseHash(hash: string): Route {
   const path = hash.replace(/^#/, '') || '/'
   if (path === '/') return { name: 'library' }
+  if (path === '/history') return { name: 'history' }
   const practice = /^\/practice\/([^/]+)$/.exec(path)
   if (practice) {
     try {
@@ -18,6 +23,7 @@ export function parseHash(hash: string): Route {
 
 export const hrefs = {
   library: '#/',
+  history: '#/history',
   practice: (setId: string) => `#/practice/${encodeURIComponent(setId)}`,
 }
 

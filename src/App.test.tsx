@@ -31,6 +31,9 @@ describe('App navigation focus', () => {
     navigate(hrefs.practice(practiceSets[0].id))
     expect(screen.getByRole('heading', { level: 1, name: practiceSets[0].title })).toHaveFocus()
 
+    navigate(hrefs.history)
+    expect(screen.getByRole('heading', { level: 1, name: 'Attempt history' })).toHaveFocus()
+
     navigate(hrefs.library)
     expect(screen.getByRole('heading', { level: 1, name: 'Reading practice sets' })).toHaveFocus()
   })

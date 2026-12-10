@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { findPracticeSet } from './content'
 import { LibraryPage } from './pages/LibraryPage'
+import { HistoryPage } from './pages/HistoryPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { PracticePage } from './pages/PracticePage'
 import { hrefs, useHashRoute } from './router'
@@ -30,6 +31,7 @@ export default function App() {
       </header>
       <main className="site-main">
         {route.name === 'library' && <LibraryPage />}
+        {route.name === 'history' && <HistoryPage />}
         {route.name === 'practice' && set && <PracticePage key={set.id} set={set} />}
         {(route.name === 'not-found' || (route.name === 'practice' && !set)) && <NotFoundPage />}
       </main>

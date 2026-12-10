@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { saveAttempt } from '../attempts'
 import { PassageView } from '../components/PassageView'
 import { QuestionItemView } from '../components/QuestionItemView'
 import { ResultsView } from '../components/ResultsView'
@@ -16,6 +17,8 @@ export function PracticePage({ set }: { set: PracticeSet }) {
   const [textSize, setTextSize] = useState<TextSize>('Medium')
   const progress = countAnswered(set, responses)
   const result = useMemo(() => (phase === 'submitted' ? scoreSet(set, responses) : null), [phase, set, responses])
+  const attemptRecorded = useRef(false)
+  const [saveError, setSaveError] = useState('')
 
   const questionPanel = useRef<HTMLElement>(null)
   const showingResults = phase === 'submitted'
@@ -50,6 +53,30 @@ export function PracticePage({ set }: { set: PracticeSet }) {
       setPhase('confirming')
       return
     }
+    if (!attemptRecorded.current) {
+      attemptRecorded.current = true
+      const score = scoreSet(set, responses)
+      try {
+        saveAttempt({
+          id: crypto.randomUUID(),
+          setId: set.id,
+          setTitle: set.title,
+          setVersion: set.version,
+          section: set.section,
+          completedAt: new Date().toISOString(),
+          earnedMarks: score.earnedMarks,
+          maxMarks: score.maxMarks,
+          responses,
+        })
+        setSaveError('')
+      } catch (error) {
+        setSaveError(
+          `Your result is available, but this attempt could not be saved: ${
+            error instanceof Error ? error.message : 'an unexpected storage error occurred.'
+          }`,
+        )
+      }
+    }
     setPhase('submitted')
   }
 
@@ -64,6 +91,8 @@ export function PracticePage({ set }: { set: PracticeSet }) {
   }
 
   const retry = () => {
+    attemptRecorded.current = false
+    setSaveError('')
     setResponses({})
     setPhase('answering')
   }
@@ -100,7 +129,7 @@ export function PracticePage({ set }: { set: PracticeSet }) {
 
         <section ref={questionPanel} className="question-panel" aria-label={result ? 'Results' : 'Questions'}>
           {result ? (
-            <ResultsView set={set} result={result} onRetry={retry} />
+            <ResultsView set={set} result={result} onRetry={retry} saveError={saveError} />
           ) : (
             <form
               onSubmit={(event) => {

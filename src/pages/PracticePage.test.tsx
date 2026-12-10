@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { StrictMode } from 'react'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { readAttempts } from '../attempts'
 import { findPracticeSet } from '../content'
 import { PracticePage } from './PracticePage'
 
@@ -28,6 +29,7 @@ describe('PracticePage', () => {
     await user.click(screen.getByRole('button', { name: 'Submit answers' }))
     expect(screen.getByRole('alert')).toHaveTextContent('You have 6 unanswered questions')
     expect(screen.getByRole('button', { name: 'Submit anyway' })).toHaveFocus()
+    expect(readAttempts()).toEqual([])
 
     await user.click(screen.getByRole('button', { name: 'Keep working' }))
     expect(screen.getAllByRole('radio')[0]).toHaveFocus()
@@ -37,6 +39,7 @@ describe('PracticePage', () => {
     expect(screen.getByText('1 / 8')).toBeInTheDocument()
     expect(screen.getByText('◐ Partly correct: 1 of 2 marks')).toBeInTheDocument()
     expect(screen.getAllByText('– Not answered')).toHaveLength(6)
+    expect(readAttempts()).toMatchObject([{ setId: set.id, earnedMarks: 1, maxMarks: 8 }])
   })
 
   it('submits without confirmation when every question is answered', async () => {
@@ -75,6 +78,21 @@ describe('PracticePage', () => {
     await user.click(screen.getByRole('button', { name: 'Keep working' }))
     const chooseTwo = screen.getByRole('group', { name: /Questions 7–8/ })
     expect(within(chooseTwo).getAllByRole('checkbox')[0]).toHaveFocus()
+  })
+
+  it('shows a save error without blocking results when browser storage is unavailable', async () => {
+    const user = userEvent.setup()
+    const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('Quota exceeded', 'QuotaExceededError')
+    })
+    render(<PracticePage set={set} />)
+
+    await user.click(screen.getByRole('button', { name: 'Submit answers' }))
+    await user.click(screen.getByRole('button', { name: 'Submit anyway' }))
+
+    expect(screen.getByText('0 / 8')).toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent('this attempt could not be saved')
+    setItem.mockRestore()
   })
 
   it('does not move focus when mounted under StrictMode', () => {

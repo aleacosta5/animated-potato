@@ -17,7 +17,9 @@ Reading comes first. Listening, writing models and speaking prompts will follow 
 - Marking in the browser after submit: total score, score by question type, and a per-question review showing your
   answer, the correct answer, an explanation and the supporting quote from the passage.
 
-Results are not saved yet. Saved attempts, history and export/import are planned for the next release.
+Completed attempts are saved in this browser only. Use Attempt history to review scores, export a backup, or import a
+backup on another device. Import merges attempts and keeps existing entries; this project does not send responses to a
+server.
 
 ## Tech stack
 
@@ -121,7 +123,7 @@ groups all GitHub Actions updates.
 ## Roadmap
 
 1. Reading foundation: app, content model, one Section 1 set (this release).
-2. Saved attempts in the browser, history, and export/import of progress.
+2. Saved attempts in the browser, history, and export/import of progress (this PR).
 3. More reading sets for Sections 2 and 3.
 4. More reading question types: True/False/Not Given and sentence completion.
 5. Listening practice with audio and transcripts.

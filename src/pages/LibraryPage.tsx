@@ -7,6 +7,9 @@ export function LibraryPage() {
   return (
     <>
       <h1>Reading practice sets</h1>
+      <p>
+        <a href={hrefs.history}>View attempt history</a>
+      </p>
       <p className="format-note">
         These are <strong>mini practice sets</strong>, shorter than the real General Training Reading test (3 sections,
         40 questions, 60 minutes). They currently use multiple-choice questions only. Scores are raw marks, not IELTS
