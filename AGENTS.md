@@ -20,6 +20,9 @@
   with deferred promises or coordinated tabs; sequential successful operations alone do not prove concurrency safety.
 - Cover relevant failure paths: unavailable/full storage, malformed data, partial completion, and delayed file reads.
   Restore mocks even when a test fails; keep fixtures independent of library sort order.
+- Chain timed phases from the previous deadline, not the time a late callback runs. Browsers throttle background
+  timers, so test a clock jump that skips intermediate ticks, including one past every phase. With user-event, fake
+  only the timer APIs the component uses; faking `setTimeout` can hang interactions.
 - Record the failing and passing commands/results in the review reply. If feedback cannot usefully be tested
   automatically, explain why and record a concrete manual check instead of claiming automated proof.
 - Run the smallest relevant tests first, then `npm run check` (lint, tests, type-check and production build).
@@ -32,6 +35,8 @@
 - Make ID-keyed lookups own-property-safe. Valid IDs such as `constructor` must not read inherited Object members.
 - A read/modify/write of one shared localStorage value is not a cross-tab transaction. Preserve independent writes
   during saves and imports; do not claim atomicity from localStorage's synchronous API.
+- Tabs still running an older build read the same storage. When a stored record gains a shape that old code cannot
+  parse, write it under a new key or version so old tabs skip it, and test that old readers still load existing data.
 - Export a fresh storage snapshot and use that same snapshot for both the file and reported count.
 - Compare parsed timestamps, not datetime strings: fractional precision can differ between valid imports.
 - Coalesce bursts of cross-tab storage events so bulk imports do not trigger a full history scan per record.
@@ -58,6 +63,8 @@
 - Distinguish build/test failures from deployment configuration failures. A Pages 404 can mean Pages was disabled;
   inspect the failed job and repository settings before reverting dependency updates or changing workflows.
 - Follow the repository PR template and preserve unrelated author content.
+- Request a Copilot review on every PR (`gh pr edit N --add-reviewer @copilot`) and on each push that addresses
+  feedback. Wait for the review of the current head commit before reporting the PR ready.
 - Specialized reviewers are in `.github/agents/`; see its README for scopes and usage. They supplement, rather than
   replace, Copilot review and regression tests. Run them selectively, not automatically on every change.
 - Add concise, generally useful lessons here when feedback reveals a repeatable failure mode. Do not append a
