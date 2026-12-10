@@ -13,13 +13,14 @@ Reading comes first. Listening, writing models and speaking prompts will follow 
 - Library of reading practice sets, sorted and labelled by IELTS GT section (1: everyday life, 2: workplace, 3: general
   interest).
 - Passage and questions side by side on wide screens, stacked on phones, with Small, Medium and Large text size.
-- Multiple choice and "Choose TWO" questions, with a progress count and a warning before submitting unanswered items.
+- Multiple choice, "Choose TWO", True/False/Not Given, and sentence-completion questions, with a progress count and
+  a warning before submitting unanswered items.
 - Marking in the browser after submit: total score, score by question type, and a per-question review showing your
   answer, the correct answer, an explanation and the supporting quote from the passage.
 
 Completed attempts are saved in this browser only. Use Attempt history to review scores, export a backup, or import a
 backup on another device. Import merges attempts and keeps existing entries; this project does not send responses to a
-server.
+server. Backups containing typed answers use version 2. The app still imports version 1 backups.
 
 ## Tech stack
 
@@ -78,22 +79,30 @@ src/
   run only in tests, so run `npm run check` before publishing content.
 - **Marking.** Each question number is worth one mark. A "Choose TWO" item covers two numbers and earns one mark per
   correct option, in any order. Selecting more options than allowed scores zero for that item. Unanswered items score
-  zero.
+  zero. True/False/Not Given distinguishes a contradiction from information the passage does not provide.
+  Sentence completion earns one mark for a listed answer within the word limit. Capitalization and extra spacing are
+  ignored, but spelling and punctuation must match. Words separated by spaces count individually; a hyphenated word
+  counts as one.
 
 ## Adding a practice set
 
 1. Create `src/content/reading/<set-id>.json`. The file name should match the set `id` (lowercase letters, digits and
    hyphens).
-2. Follow the schema in `src/content/schema.ts`. Use `community-centre-notices.json` as a template.
+2. Follow the schema in `src/content/schema.ts`. See `community-centre-notices.json` for multiple choice and
+   `tool-library-returns.json` for True/False/Not Given and sentence completion.
 3. Run `npm test`, then try the set in `npm run dev`.
 
 Content rules, enforced by the schema and by `src/content/validate.ts` (run through `npm test`):
 
 - Set ids are unique across the library. Passage, paragraph, group and item ids are unique within a set.
-- Question numbers run from 1 in order across the set, with exactly one answer per question number.
-- Options are lettered A, B, C... in order, and option texts are unique. Answers are distinct existing options.
+- Question numbers run from 1 in order across the set. Choice items have exactly one correct option per number.
+- Choice options are lettered A, B, C... in order, and option texts are unique. Answers are distinct existing options.
 - Single-choice items have 3 or 4 options. "Choose TWO" items cover at least two numbers and offer at least two more
   options than answers.
+- True/False/Not Given items use one question number and options A: True, B: False, C: Not Given. For Not Given,
+  quote the relevant text and explain what it leaves unspecified.
+- Sentence-completion items use one question number, `maxWords`, and an `answer` array of accepted phrases instead
+  of options. Each accepted answer must fit the limit and occur in the cited evidence.
 - Every item has an explanation and at least one evidence quote that references an existing paragraph and appears in
   it word for word (differences in whitespace and straight or curly quotation marks are ignored). For multi-answer
   items, each correct option needs a quote whose `supports` field names it.
@@ -131,7 +140,7 @@ and tests/CI. They are opt-in and do not replace CI or Copilot PR review.
 1. Reading foundation: app, content model, one Section 1 set.
 2. Saved attempts in the browser, history, and export/import of progress.
 3. Reading sets for Sections 2 and 3: Museum Staff Notices and Mapping Shade in the City.
-4. More reading question types: True/False/Not Given and sentence completion.
+4. True/False/Not Given and sentence completion: Tool Library Returns.
 5. Listening practice with audio and transcripts.
 6. Writing: model Task 1 letters and Task 2 essays, with no automatic grading.
 7. Speaking: common Part 1, 2 and 3 topics and questions.

@@ -3,9 +3,9 @@ import { saveAttempt } from '../attempts'
 import { PassageView } from '../components/PassageView'
 import { QuestionItemView } from '../components/QuestionItemView'
 import { ResultsView } from '../components/ResultsView'
-import type { PracticeSet, Responses } from '../content/schema'
+import type { PracticeSet, QuestionItem, Responses } from '../content/schema'
 import { hrefs } from '../router'
-import { countAnswered, getSelection, normalizeSelection, scoreSet } from '../scoring'
+import { countAnswered, getResponse, normalizeResponse, scoreSet } from '../scoring'
 
 type Phase = 'answering' | 'confirming' | 'submitted'
 const textSizes = ['Small', 'Medium', 'Large'] as const
@@ -43,7 +43,9 @@ export function PracticePage({ set }: { set: PracticeSet }) {
   const pendingFocusId = useRef<string | null>(null)
   useEffect(() => {
     if (!pendingFocusId.current) return
-    document.getElementById(pendingFocusId.current)?.focus()
+    const target = document.getElementById(pendingFocusId.current)
+    const control = target?.querySelector('input') ?? target
+    control?.focus()
     pendingFocusId.current = null
   }, [phase])
 
@@ -66,7 +68,9 @@ export function PracticePage({ set }: { set: PracticeSet }) {
           completedAt: new Date().toISOString(),
           earnedMarks: score.earnedMarks,
           maxMarks: score.maxMarks,
-          responses,
+          responses: Object.fromEntries(
+            Object.entries(responses).filter(([, response]) => typeof response !== 'string' || response.trim()),
+          ),
         })
         setSaveError('')
       } catch (error) {
@@ -81,12 +85,12 @@ export function PracticePage({ set }: { set: PracticeSet }) {
   }
 
   const keepWorking = () => {
-    const items = set.questionGroups.flatMap((group) => group.items)
+    const items = set.questionGroups.flatMap<QuestionItem>((group) => group.items)
     const unanswered = items.find(
-      (item) => normalizeSelection(item, getSelection(responses, item.id)).selected.length < item.numbers.length,
+      (item) => normalizeResponse(item, getResponse(responses, item.id)).selected.length < item.numbers.length,
     )
     const item = unanswered ?? items[0]
-    pendingFocusId.current = `${item.id}-${item.options[0].id}`
+    pendingFocusId.current = `question-${item.id}`
     setPhase('answering')
   }
 
@@ -145,9 +149,9 @@ export function PracticePage({ set }: { set: PracticeSet }) {
                       key={item.id}
                       item={item}
                       type={group.type}
-                      selected={getSelection(responses, item.id) ?? []}
-                      onChange={(selected) => {
-                        setResponses((current) => ({ ...current, [item.id]: selected }))
+                      response={getResponse(responses, item.id)}
+                      onChange={(response) => {
+                        setResponses((current) => ({ ...current, [item.id]: response }))
                         if (phase === 'confirming') setPhase('answering')
                       }}
                     />

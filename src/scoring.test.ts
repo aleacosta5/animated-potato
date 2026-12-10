@@ -24,6 +24,16 @@ const chooseTwo: QuestionItem = {
   evidence: [{ paragraphId: 'p1', quote: 'x' }],
 }
 
+const completion: QuestionItem = {
+  id: 'completion',
+  numbers: [1],
+  prompt: 'Leave items in the ___.',
+  maxWords: 2,
+  answer: ['side room', 'back office'],
+  explanation: 'Either location is allowed.',
+  evidence: [{ paragraphId: 'p1', quote: 'Leave items in the side room or the back office.' }],
+}
+
 describe('scoreItem', () => {
   it('scores single choice', () => {
     expect(scoreItem(single, 'single-choice', ['B'])).toMatchObject({ earnedMarks: 1, maxMarks: 1, status: 'correct' })
@@ -50,6 +60,18 @@ describe('scoreItem', () => {
 
   it('removes duplicates before checking the selection limit', () => {
     expect(scoreItem(chooseTwo, 'multi-choice', ['B', 'B', 'C']).overLimit).toBe(false)
+  })
+
+  it.each([
+    { response: '  SIDE   Room  ', marks: 1, status: 'correct', overLimit: false },
+    { response: 'back office', marks: 1, status: 'correct', overLimit: false },
+    { response: 'side rooms', marks: 0, status: 'incorrect', overLimit: false },
+    { response: 'the side room', marks: 0, status: 'incorrect', overLimit: true },
+    { response: '   ', marks: 0, status: 'unanswered', overLimit: false },
+  ])('marks sentence completion "$response" as $status', ({ response, marks, status, overLimit }) => {
+    const result = scoreItem(completion, 'sentence-completion', response)
+    expect(result).toMatchObject({ earnedMarks: marks, maxMarks: 1, status, overLimit })
+    expect(result.missedAnswers).toEqual(marks ? [] : completion.answer)
   })
 })
 

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { maxCompletionLength } from './completion'
 
 const slug = z.string().regex(/^[a-z0-9][a-z0-9-]*$/, 'Use lowercase letters, digits and hyphens')
 // Rejects whitespace-only text, which would otherwise match any passage as evidence.
@@ -17,26 +18,40 @@ const evidenceSchema = z.object({
   supports: optionId.optional(),
 })
 
-// One item covers one or more question numbers. A "Choose TWO" item covers two
-// numbers and is worth one mark per correct option.
-const itemSchema = z.object({
+const questionNumber = z.number().int().positive()
+const itemFields = z.object({
   id: slug,
-  numbers: z.array(z.number().int().positive()).min(1),
   prompt: text,
-  options: z.array(optionSchema).min(2),
-  answer: z.array(optionId).min(1),
   explanation: text,
   evidence: z.array(evidenceSchema).min(1),
 })
 
-export const questionTypes = ['single-choice', 'multi-choice'] as const
-
-const questionGroupSchema = z.object({
-  id: slug,
-  type: z.enum(questionTypes),
-  instructions: text,
-  items: z.array(itemSchema).min(1),
+const choiceItemSchema = itemFields.extend({
+  numbers: z.array(questionNumber).min(1),
+  options: z.array(optionSchema).min(2),
+  answer: z.array(optionId).min(1),
 })
+
+const completionItemSchema = itemFields.extend({
+  numbers: z.tuple([questionNumber]),
+  maxWords: z.number().int().positive(),
+  answer: z.array(text.max(maxCompletionLength)).min(1),
+}).strict()
+
+const groupFields = z.object({
+  id: slug,
+  instructions: text,
+})
+const choiceGroupFields = groupFields.extend({ items: z.array(choiceItemSchema).min(1) })
+
+const questionGroupSchema = z.discriminatedUnion('type', [
+  choiceGroupFields.extend({ type: z.enum(['single-choice', 'multi-choice']) }),
+  choiceGroupFields.extend({ type: z.literal('true-false-not-given') }),
+  groupFields.extend({
+    type: z.literal('sentence-completion'),
+    items: z.array(completionItemSchema).min(1),
+  }),
+])
 
 const paragraphSchema = z.object({
   id: slug,
@@ -71,14 +86,16 @@ export const practiceSetSchema = z.object({
 
 export type PracticeSet = z.infer<typeof practiceSetSchema>
 export type QuestionGroup = z.infer<typeof questionGroupSchema>
-export type QuestionItem = z.infer<typeof itemSchema>
-export type QuestionType = (typeof questionTypes)[number]
+export type QuestionItem = QuestionGroup['items'][number]
+export type QuestionType = QuestionGroup['type']
 export type Passage = z.infer<typeof passageSchema>
 
-/** Selected option ids keyed by item id. */
-export type Responses = Record<string, string[]>
+/** Selected option ids or typed answers, keyed by item id. */
+export type Responses = Record<string, string[] | string>
 
 export const questionTypeLabels: Record<QuestionType, string> = {
   'single-choice': 'Multiple choice',
   'multi-choice': 'Choose more than one',
+  'true-false-not-given': 'True / False / Not Given',
+  'sentence-completion': 'Sentence completion',
 }

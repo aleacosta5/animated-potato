@@ -1,14 +1,51 @@
-import type { QuestionItem, QuestionType } from '../content/schema'
+import { useId } from 'react'
+import { maxCompletionLength } from '../content/completion'
+import type { QuestionItem, QuestionType, Responses } from '../content/schema'
 import { formatNumbers } from '../scoring'
 
 interface Props {
   item: QuestionItem
   type: QuestionType
-  selected: string[]
-  onChange: (selected: string[]) => void
+  response: Responses[string] | undefined
+  onChange: (response: Responses[string]) => void
 }
 
-export function QuestionItemView({ item, type, selected, onChange }: Props) {
+export function QuestionItemView({ item, type, response, onChange }: Props) {
+  const questionId = `question-${item.id}`
+  const promptId = useId()
+  const legend = (
+    <legend id={promptId}>
+      <span className="question-number">{formatNumbers(item.numbers)}</span>
+      <span className="question-prompt">{item.prompt}</span>
+    </legend>
+  )
+
+  if ('maxWords' in item) {
+    const wordLimitId = `${promptId}-word-limit`
+    return (
+      <fieldset className="question" id={questionId}>
+        {legend}
+        <p className="selection-count" id={wordLimitId}>
+          No more than {item.maxWords} {item.maxWords === 1 ? 'word' : 'words'}.
+        </p>
+        <input
+          className="completion-input"
+          type="text"
+          aria-labelledby={promptId}
+          aria-describedby={wordLimitId}
+          autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          maxLength={maxCompletionLength}
+          value={typeof response === 'string' ? response : ''}
+          onChange={(event) => onChange(event.target.value)}
+        />
+      </fieldset>
+    )
+  }
+
+  const selected = Array.isArray(response) ? response : []
   const limit = item.numbers.length
   const multi = type === 'multi-choice'
 
@@ -19,11 +56,8 @@ export function QuestionItemView({ item, type, selected, onChange }: Props) {
   }
 
   return (
-    <fieldset className="question">
-      <legend>
-        <span className="question-number">{formatNumbers(item.numbers)}</span>
-        <span className="question-prompt">{item.prompt}</span>
-      </legend>
+    <fieldset className="question" id={questionId}>
+      {legend}
       {multi && (
         <p className="selection-count" aria-live="polite">
           Selected {selected.length} of {limit}
@@ -44,7 +78,7 @@ export function QuestionItemView({ item, type, selected, onChange }: Props) {
                 disabled={multi && !checked && selected.length >= limit}
                 onChange={() => toggle(option.id)}
               />
-              <span className="option-letter">{option.id}</span>
+              {type !== 'true-false-not-given' && <span className="option-letter">{option.id}</span>}
               <span>{option.text}</span>
             </label>
           )
