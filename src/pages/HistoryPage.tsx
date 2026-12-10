@@ -98,6 +98,7 @@ export function HistoryPage() {
       const added = addedIds.size
       setStatus(`Imported ${added} new ${added === 1 ? 'attempt' : 'attempts'}; existing attempts were kept.`)
     } catch (caught) {
+      setStatus('')
       try {
         setAttempts(readAttempts())
         setError(`Could not import history: ${describeError(caught)} Some attempts may have been imported.`)

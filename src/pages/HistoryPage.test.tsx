@@ -49,6 +49,8 @@ describe('HistoryPage', () => {
     await user.upload(screen.getByLabelText('Import history file'), file)
 
     expect(await screen.findByRole('alert')).toHaveTextContent('not a valid IELTS reading history export')
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Import history file')).toBeEnabled()
     expect(readAttempts()).toEqual([attempt])
   })
 
@@ -209,6 +211,8 @@ describe('HistoryPage', () => {
       await user.upload(screen.getByLabelText('Import history file'), file)
 
       expect(await screen.findByRole('alert')).toHaveTextContent('Quota exceeded')
+      expect(screen.queryByRole('status')).not.toBeInTheDocument()
+      expect(screen.getByLabelText('Import history file')).toBeEnabled()
       expect(readAttempts()).toEqual([partial])
       expect(screen.getByRole('heading', { name: 'Community Centre Notices' })).toBeInTheDocument()
       expect(screen.getByRole('button', { name: 'Export history' })).toBeEnabled()
