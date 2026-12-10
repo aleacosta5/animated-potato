@@ -12,7 +12,7 @@ Check:
 
 - Read/modify/write races across tabs, independent record writes, import deduplication and conflicting IDs.
 - Delayed file reads overlapping clear, navigation, a second import or another tab's writes.
-- Open tabs running an older build can still read records written in a new shape without failing.
+- Open tabs running an older build keep loading compatible history and skip records written in a new shape.
 - Schema/version validation, prototype-shadowing IDs, parsed timestamp ordering and duplicate records.
 - Quota/unavailable-storage failures, partial imports, visible recovery and actionable errors.
 - Fresh export snapshots, realistic export/import size compatibility and bounded file processing.
