@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   clearAttempts,
   getAttemptExport,
@@ -29,6 +29,7 @@ export function HistoryPage() {
   const { attempts, error } = history
   const [status, setStatus] = useState('')
   const [isImporting, setIsImporting] = useState(false)
+  const importGeneration = useRef(0)
 
   const setAttempts = (nextAttempts: Attempt[]) =>
     setHistory((current) => ({ ...current, attempts: nextAttempts }))
@@ -49,6 +50,7 @@ export function HistoryPage() {
     }
     window.addEventListener('storage', scheduleRefresh)
     return () => {
+      importGeneration.current += 1
       window.removeEventListener('storage', scheduleRefresh)
       window.clearTimeout(refreshTimer)
     }
@@ -85,10 +87,13 @@ export function HistoryPage() {
       return
     }
 
+    const generation = ++importGeneration.current
     setIsImporting(true)
     setStatus('Importing history file…')
     try {
-      const imported = parseAttemptArchive(await file.text())
+      const source = await file.text()
+      if (importGeneration.current !== generation) return
+      const imported = parseAttemptArchive(source)
       const existing = readAttempts()
       const merged = mergeAttempts(existing, imported)
       writeAttempts(merged)
@@ -98,6 +103,7 @@ export function HistoryPage() {
       const added = addedIds.size
       setStatus(`Imported ${added} new ${added === 1 ? 'attempt' : 'attempts'}; existing attempts were kept.`)
     } catch (caught) {
+      if (importGeneration.current !== generation) return
       setStatus('')
       try {
         setAttempts(readAttempts())
@@ -109,7 +115,7 @@ export function HistoryPage() {
         )
       }
     } finally {
-      setIsImporting(false)
+      if (importGeneration.current === generation) setIsImporting(false)
     }
   }
 

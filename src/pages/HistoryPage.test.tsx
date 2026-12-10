@@ -190,6 +190,41 @@ describe('HistoryPage', () => {
     }
   })
 
+  it('does not resume an abandoned import after returning to History and clearing attempts', async () => {
+    const user = userEvent.setup()
+    writeAttempts([attempt])
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
+    const incoming = {
+      ...attempt,
+      id: '00000000-0000-4000-8000-000000000002',
+    }
+    let finishRead!: (contents: string) => void
+    const file = new File([serializeAttemptArchive([incoming])], 'history.json', { type: 'application/json' })
+    const text = vi.spyOn(file, 'text').mockImplementation(
+      () => new Promise((resolve) => {
+        finishRead = resolve
+      }),
+    )
+    const page = render(<HistoryPage />)
+
+    try {
+      await user.upload(screen.getByLabelText('Import history file'), file)
+      expect(screen.getByRole('status')).toHaveTextContent('Importing')
+      page.unmount()
+      render(<HistoryPage />)
+      await user.click(screen.getByRole('button', { name: 'Clear history' }))
+      expect(readAttempts()).toEqual([])
+
+      await act(async () => finishRead(serializeAttemptArchive([incoming])))
+
+      expect(readAttempts()).toEqual([])
+      expect(screen.getByRole('status')).toHaveTextContent('All saved attempts were deleted')
+    } finally {
+      text.mockRestore()
+      confirm.mockRestore()
+    }
+  })
+
   it('refreshes visible attempts after a partial import fails from a storage quota error', async () => {
     const user = userEvent.setup()
     render(<HistoryPage />)
