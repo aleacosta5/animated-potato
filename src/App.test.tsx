@@ -3,6 +3,7 @@ import { StrictMode } from 'react'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { practiceSets } from './content'
+import { writingTasks } from './content/writing'
 import { hrefs } from './router'
 
 const navigate = (href: string) =>
@@ -36,5 +37,15 @@ describe('App navigation focus', () => {
 
     navigate(hrefs.library)
     expect(screen.getByRole('heading', { level: 1, name: 'Reading practice sets' })).toHaveFocus()
+
+    navigate(hrefs.writing)
+    expect(screen.getByRole('heading', { level: 1, name: 'Writing model answers' })).toHaveFocus()
+    expect(screen.getByRole('link', { name: 'Writing' })).toHaveAttribute('aria-current', 'page')
+
+    navigate(hrefs.writingTask(writingTasks[0].id))
+    expect(screen.getByRole('heading', { level: 1, name: writingTasks[0].title })).toHaveFocus()
+
+    navigate(hrefs.writingTask('missing'))
+    expect(screen.getByRole('heading', { level: 1, name: 'Page not found' })).toHaveFocus()
   })
 })

@@ -1,0 +1,52 @@
+{
+  "id": "missing-desk-parts",
+  "version": 1,
+  "skill": "writing",
+  "module": "general-training",
+  "task": 1,
+  "type": "formal-letter",
+  "title": "Late Delivery and Missing Parts",
+  "prompt": {
+    "situation": "You ordered a desk from an online furniture shop. It arrived late, and some parts were missing.",
+    "instruction": "Write a letter to the customer service manager. In your letter:",
+    "bullets": [
+      "give details of what you ordered",
+      "describe the problems",
+      "say what you would like the company to do"
+    ]
+  },
+  "modelAnswer": [
+    "Dear Sir or Madam,",
+    "I am writing about order number 48215, a height-adjustable desk that I purchased from your website on 3 March. The order confirmation promised delivery within five working days, so I arranged to work from home on 10 March in order to receive it.",
+    "Unfortunately, the desk did not arrive until 17 March, a full week later than promised, and nobody from your company contacted me to explain the delay. More seriously, when I unpacked the box, I found that the two metal brackets which connect the legs to the frame were missing. As a result, I have been unable to assemble the desk and have had to continue working at my kitchen table.",
+    "I would therefore be grateful if you could send the missing brackets by express delivery as soon as possible. In addition, given the inconvenience caused by the late delivery, I believe that a refund of the delivery charge would be reasonable.",
+    "I look forward to your prompt reply.",
+    "Yours faithfully,",
+    "Daniel Moreno"
+  ],
+  "notes": [
+    {
+      "criterion": "task",
+      "text": "Each bullet point has its own paragraph: the order details, the two problems, and two specific requests. The tone stays polite but firm, which suits a complaint to a company."
+    },
+    {
+      "criterion": "coherence",
+      "text": "Linking words show how the ideas relate: 'Unfortunately' introduces the problem, 'More seriously' ranks the second problem above the first, and 'therefore' connects the requests to the problems."
+    },
+    {
+      "criterion": "lexical",
+      "text": "Formal vocabulary such as 'purchased', 'inconvenience' and 'assemble' replaces everyday words like 'bought', 'trouble' and 'put together'. Precise details, such as the order number and dates, make the letter credible."
+    },
+    {
+      "criterion": "grammar",
+      "text": "The letter mixes simple sentences with complex structures, including a relative clause ('which connect the legs to the frame'), a polite conditional request ('I would be grateful if you could') and the present perfect for the ongoing result ('have been unable')."
+    }
+  ],
+  "usefulLanguage": [
+    "I am writing about",
+    "Unfortunately,",
+    "As a result,",
+    "I would therefore be grateful if you could",
+    "I look forward to your prompt reply."
+  ]
+}

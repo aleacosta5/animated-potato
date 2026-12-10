@@ -1,0 +1,44 @@
+{
+  "id": "older-people-isolation",
+  "version": 1,
+  "skill": "writing",
+  "module": "general-training",
+  "task": 2,
+  "type": "problem-solution",
+  "title": "Isolation Among Older People",
+  "prompt": {
+    "statement": "In many cities, more older people are living alone and feel increasingly isolated.",
+    "question": "What are the causes of this problem? What can be done to solve it? Give reasons for your answer and include any relevant examples from your own knowledge or experience."
+  },
+  "modelAnswer": [
+    "In many cities, a growing number of older people live alone, and loneliness has become a serious concern. This essay will examine the main reasons for this situation and suggest some measures that could reduce it.",
+    "One major cause is the change in family structure. In the past, several generations often lived in the same house or neighbourhood, but today adult children frequently move to other cities or countries for work. As a result, many older people see their families only a few times a year. A second factor is the loss of everyday contact in the community. Local shops, banks and post offices are closing as services move online, and older residents who are not confident with technology lose not only access to these services but also the brief conversations that once formed part of their daily routine. Health problems can make this worse, since people who have difficulty walking or hearing may stop going out altogether.",
+    "There are several ways to tackle this problem. Local councils could fund community centres that offer affordable meals, classes and social events for older residents, together with transport for those who cannot travel independently. Volunteer schemes in which younger people visit or regularly telephone an older neighbour have also proved effective in many places. Finally, free training in video calls and online services would help older people stay in touch with relatives who live far away.",
+    "In conclusion, the isolation of older people results mainly from changes in family life and the disappearance of local services. Although these trends are unlikely to reverse, a combination of community facilities, volunteering and digital training could ensure that fewer older people spend their days alone."
+  ],
+  "notes": [
+    {
+      "criterion": "task",
+      "text": "Both questions are answered fully: one paragraph explains three connected causes, and another proposes three practical solutions. The solutions match the causes, for example digital training for distant families and community centres for lost local contact."
+    },
+    {
+      "criterion": "coherence",
+      "text": "The introduction tells the reader what the essay will do, and each body paragraph begins with a clear topic sentence. Sequencing phrases such as 'One major cause', 'A second factor' and 'Finally' organise the points within each paragraph."
+    },
+    {
+      "criterion": "lexical",
+      "text": "Accurate topic vocabulary such as 'family structure', 'volunteer schemes', 'stay in touch' and 'affordable meals' supports the argument. Synonyms such as 'loneliness' and 'isolation' and 'tackle' and 'reduce' avoid repetition."
+    },
+    {
+      "criterion": "grammar",
+      "text": "The essay uses correlative structures ('not only ... but also'), modal verbs for suggestions ('could fund', 'would help'), the present perfect ('have also proved effective') and causal clauses with 'since', with very few errors."
+    }
+  ],
+  "usefulLanguage": [
+    "This essay will examine",
+    "One major cause is",
+    "A second factor is",
+    "There are several ways to tackle this problem.",
+    "Although these trends are unlikely to reverse,"
+  ]
+}

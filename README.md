@@ -4,7 +4,7 @@ A focused practice tool for the IELTS General Training test. It is not a full co
 practice set is a short, original, IELTS-style exercise that you answer, submit and review against the evidence in
 the text.
 
-Reading comes first. Listening, writing models and speaking prompts will follow in small, separate pull requests.
+Reading and writing models are available. Listening and speaking prompts will follow in small, separate pull requests.
 
 > Practice sets are mini sets, not full 40-question tests, and the score is a raw mark, not an IELTS band score.
 
@@ -21,6 +21,11 @@ Reading comes first. Listening, writing models and speaking prompts will follow 
 Completed attempts are saved in this browser only. Use Attempt history to review scores, export a backup, or import a
 backup on another device. Import merges attempts and keeps existing entries; this project does not send responses to a
 server. Backups containing typed answers use version 2. The app still imports version 1 backups.
+
+Writing has original Task 1 letters (formal, semi-formal and informal) and Task 2 essays. Each task shows the prompt
+first. When you are ready, reveal a model answer with its word count, a short note for each of the four public IELTS
+writing criteria, and useful phrases taken from the answer. Writing is not saved or marked, and the model answers have
+not been scored by an examiner.
 
 ## Tech stack
 
@@ -60,10 +65,12 @@ Open the URL Vite prints (usually http://localhost:5173/).
 src/
   content/
     reading/*.json   Practice sets (the question bank)
+    writing/*.json   Writing prompts and model answers
     schema.ts        zod schema: the content contract
     validate.ts      Content quality rules beyond the schema
     index.ts         Loads and validates every set at startup
-  pages/             Library, practice and not-found screens
+    writing.ts       Writing schema, rules and loader
+  pages/             Reading, history, writing and not-found screens
   components/        Passage, question and results views
   scoring.ts         Marking rules
   router.ts          Hash router
@@ -72,8 +79,8 @@ src/
 
 ## How it works
 
-- **Routing.** URLs use the hash (`#/`, `#/practice/<set-id>`), and Vite builds with a relative base (`./`). Deep
-  links therefore work from the Pages subpath without server rewrites.
+- **Routing.** URLs use the hash (`#/`, `#/practice/<set-id>`, `#/writing`, `#/writing/<task-id>`), and Vite
+  builds with a relative base (`./`). Deep links therefore work from the Pages subpath without server rewrites.
 - **Loading.** `src/content/index.ts` bundles every `reading/*.json` file at build time and checks it against the
   schema when the app starts. A set that fails stops the app with an error naming the file. The quality rules below
   run only in tests, so run `npm run check` before publishing content.
@@ -116,6 +123,18 @@ Also:
 - Passing tests does not make a good question. Have someone answer each new set without the key and confirm each
   distractor is clearly wrong.
 
+## Adding a writing task
+
+1. Create `src/content/writing/<task-id>.json`. Use `missing-desk-parts.json` (Task 1) or `working-from-home.json`
+   (Task 2) as a template.
+2. Task 1 prompts have a `situation`, an `instruction` and exactly three `bullets`. Task 2 prompts have a `statement`
+   and a `question`.
+3. Run `npm test`. `src/content/writing.ts` checks that the model answer meets the word minimum (150 for Task 1, 250
+   for Task 2), that there is exactly one note for each criterion (`task`, `coherence`, `lexical`, `grammar`), and that
+   every useful phrase appears in the model answer.
+
+Write original prompts and answers. Notes should describe what the answer does; do not claim a band score.
+
 ## Deployment
 
 `.github/workflows/pages.yml` runs lint, tests and the build on every pull request and on pushes to `main`. Pushes to
@@ -142,5 +161,5 @@ and tests/CI. They are opt-in and do not replace CI or Copilot PR review.
 3. Reading sets for Sections 2 and 3: Museum Staff Notices and Mapping Shade in the City.
 4. True/False/Not Given and sentence completion: Tool Library Returns.
 5. Listening practice with audio and transcripts.
-6. Writing: model Task 1 letters and Task 2 essays, with no automatic grading.
+6. Writing: model Task 1 letters and Task 2 essays, with no automatic grading (6 tasks so far).
 7. Speaking: common Part 1, 2 and 3 topics and questions.

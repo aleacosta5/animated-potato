@@ -4,19 +4,32 @@ export type Route =
   | { name: 'library' }
   | { name: 'history' }
   | { name: 'practice'; setId: string }
+  | { name: 'writing' }
+  | { name: 'writing-task'; taskId: string }
   | { name: 'not-found' }
+
+function decodeId(encoded: string): string | undefined {
+  try {
+    return decodeURIComponent(encoded)
+  } catch {
+    return undefined
+  }
+}
 
 export function parseHash(hash: string): Route {
   const path = hash.replace(/^#/, '') || '/'
   if (path === '/') return { name: 'library' }
   if (path === '/history') return { name: 'history' }
+  if (path === '/writing') return { name: 'writing' }
   const practice = /^\/practice\/([^/]+)$/.exec(path)
   if (practice) {
-    try {
-      return { name: 'practice', setId: decodeURIComponent(practice[1]) }
-    } catch {
-      return { name: 'not-found' }
-    }
+    const setId = decodeId(practice[1])
+    return setId === undefined ? { name: 'not-found' } : { name: 'practice', setId }
+  }
+  const writing = /^\/writing\/([^/]+)$/.exec(path)
+  if (writing) {
+    const taskId = decodeId(writing[1])
+    return taskId === undefined ? { name: 'not-found' } : { name: 'writing-task', taskId }
   }
   return { name: 'not-found' }
 }
@@ -25,6 +38,8 @@ export const hrefs = {
   library: '#/',
   history: '#/history',
   practice: (setId: string) => `#/practice/${encodeURIComponent(setId)}`,
+  writing: '#/writing',
+  writingTask: (taskId: string) => `#/writing/${encodeURIComponent(taskId)}`,
 }
 
 export function useHashRoute(): Route {

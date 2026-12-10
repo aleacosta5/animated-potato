@@ -1,0 +1,45 @@
+{
+  "id": "working-from-home",
+  "version": 1,
+  "skill": "writing",
+  "module": "general-training",
+  "task": 2,
+  "type": "opinion",
+  "title": "Working From Home",
+  "prompt": {
+    "statement": "In many countries, more people now work from home for part of the week. Some people think this is good for both employees and companies.",
+    "question": "To what extent do you agree or disagree? Give reasons for your answer and include any relevant examples from your own knowledge or experience."
+  },
+  "modelAnswer": [
+    "Over the past decade, working from home for at least part of the week has become normal in many professions. In my view, this arrangement benefits both employees and employers, provided that it is organised carefully.",
+    "The most obvious advantage for workers is the time and money saved by not commuting. Someone who spends an hour travelling each way gains ten hours a week, which can be used for rest, exercise or family responsibilities. This flexibility is particularly valuable for parents and for people who care for elderly relatives, many of whom might otherwise have to reduce their hours or leave their jobs altogether.",
+    "Companies also gain from this change. Staff who are less tired and less stressed tend to be more productive, and businesses that offer flexible arrangements find it easier to attract and keep skilled employees. In addition, if fewer people are in the office each day, an organisation may be able to rent a smaller building and reduce its costs considerably.",
+    "Admittedly, remote work has drawbacks. Junior employees may learn more slowly when they cannot watch experienced colleagues, and some people feel isolated at home. However, these problems can largely be solved by a hybrid model in which teams meet on fixed days for planning, training and collaboration, while tasks that require concentration are done at home.",
+    "In conclusion, I strongly agree that working from home is positive for both sides. Although it is not suitable for every job, a well-planned mix of home and office work allows employees to live more balanced lives and helps companies to operate more efficiently."
+  ],
+  "notes": [
+    {
+      "criterion": "task",
+      "text": "The introduction states a clear position, and the conclusion repeats it. Both parts of the statement, employees and companies, get a full paragraph with examples. The answer also deals with an obvious objection instead of ignoring it."
+    },
+    {
+      "criterion": "coherence",
+      "text": "Each body paragraph opens with a topic sentence ('The most obvious advantage for workers', 'Companies also gain', 'Admittedly, remote work has drawbacks') that tells the reader what follows. 'However' turns the counterargument back towards the writer's view."
+    },
+    {
+      "criterion": "lexical",
+      "text": "Topic vocabulary such as 'commuting', 'flexible arrangements', 'hybrid model' and 'collaboration' is used accurately. 'Provided that' and 'Admittedly' are precise ways to add a condition and a concession."
+    },
+    {
+      "criterion": "grammar",
+      "text": "The essay uses a range of complex structures accurately, including relative clauses ('many of whom'), conditionals ('if fewer people are in the office'), passive forms ('can largely be solved') and concessive clauses ('Although it is not suitable')."
+    }
+  ],
+  "usefulLanguage": [
+    "In my view,",
+    "provided that",
+    "The most obvious advantage",
+    "Admittedly,",
+    "In conclusion, I strongly agree that"
+  ]
+}
