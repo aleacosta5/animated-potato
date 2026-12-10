@@ -1,0 +1,45 @@
+{
+  "id": "pocket-money",
+  "version": 1,
+  "skill": "writing",
+  "module": "general-training",
+  "task": 2,
+  "type": "discussion",
+  "title": "Pocket Money for Children",
+  "prompt": {
+    "statement": "Some people believe that children should receive regular pocket money so that they learn how to manage money. Others think children should not be given money until they are old enough to earn it.",
+    "question": "Discuss both views and give your own opinion. Give reasons for your answer and include any relevant examples from your own knowledge or experience."
+  },
+  "modelAnswer": [
+    "Opinions differ on whether children should receive a regular allowance from their parents. While some people argue that pocket money teaches valuable lessons about managing money, others believe that young people should only have money once they are old enough to earn it. Both views have merit, but I believe that a small, regular allowance is the better approach.",
+    "Those who oppose pocket money often argue that it gives children something for nothing. In their view, receiving money without working for it may make young people less appreciative of its value, and they may come to expect their parents to pay for whatever they want. Some parents also prefer to buy what their children need directly, so that they can be sure the money is spent sensibly.",
+    "On the other hand, supporters of pocket money point out that financial skills, like other skills, are learned through practice. A child who receives a fixed amount each week must decide whether to spend it immediately or save it for something more expensive. If they waste it, they experience the consequences while the sums involved are still small, which is far better than making the same mistakes with a first salary or a credit card.",
+    "In my opinion, the second argument is more convincing, although the concerns of the first group can be addressed. Parents can link part of the allowance to household tasks, which shows that money is connected to effort, and they can discuss spending decisions with their children rather than simply handing over cash.",
+    "In conclusion, while giving money to children who have not earned it carries some risks, a modest allowance combined with guidance is an effective way to prepare young people for adult life."
+  ],
+  "notes": [
+    {
+      "criterion": "task",
+      "text": "Both views get a balanced paragraph, and the writer's own opinion is stated in the introduction, developed in its own paragraph and confirmed in the conclusion. The opinion also responds to the opposing view rather than simply rejecting it."
+    },
+    {
+      "criterion": "coherence",
+      "text": "The structure is easy to follow: first view, second view, own opinion, conclusion. Signposts such as 'Those who oppose', 'On the other hand' and 'In my opinion' mark each move, and 'it' and 'they' refer back clearly to the money and the children."
+    },
+    {
+      "criterion": "lexical",
+      "text": "Precise synonyms, including 'allowance', 'pocket money' and 'a modest allowance', avoid repetition. Expressions such as 'something for nothing', 'have merit' and 'the sums involved' are natural and accurate."
+    },
+    {
+      "criterion": "grammar",
+      "text": "Complex sentences are controlled well, including concessive 'While' and 'although' clauses, a relative clause referring to a whole idea ('which is far better than'), and a gerund as subject ('receiving money without working for it')."
+    }
+  ],
+  "usefulLanguage": [
+    "Opinions differ on whether",
+    "Both views have merit, but",
+    "Those who oppose",
+    "On the other hand, supporters of",
+    "In my opinion, the second argument is more convincing"
+  ]
+}

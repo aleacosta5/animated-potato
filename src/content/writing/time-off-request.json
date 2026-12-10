@@ -1,0 +1,52 @@
+{
+  "id": "time-off-request",
+  "version": 1,
+  "skill": "writing",
+  "module": "general-training",
+  "task": 1,
+  "type": "semi-formal-letter",
+  "title": "Asking Your Manager for Time Off",
+  "prompt": {
+    "situation": "You need to take two weeks off work to attend a family event in another country.",
+    "instruction": "Write a letter to your manager. In your letter:",
+    "bullets": [
+      "explain why you need time off",
+      "suggest how your work could be covered",
+      "say what you will do before you leave"
+    ]
+  },
+  "modelAnswer": [
+    "Dear Ms Carter,",
+    "I am writing to ask whether I could take two weeks of annual leave from 14 to 25 July. My sister is getting married in Lisbon on 19 July, and as I am one of the witnesses, I need to arrive a few days early to help with the preparations.",
+    "I realise that July is a busy month for our team, so I have already spoken to Tom Reyes about covering my main responsibilities. He has agreed to handle the weekly supplier orders, and he is familiar with the system because he did the same job while I was on leave last year. Any customer enquiries could be forwarded to the shared inbox, which Priya checks every morning.",
+    "Before I leave, I will make sure that all of the June invoices have been processed, and I will write a short handover note listing any outstanding issues. I would also be happy to check my email once a day in case anything urgent comes up.",
+    "Please let me know whether these dates are acceptable or if you would like to discuss the arrangements.",
+    "Kind regards,",
+    "Sofia Almeida"
+  ],
+  "notes": [
+    {
+      "criterion": "task",
+      "text": "All three bullet points are covered with concrete details: the reason and dates, named colleagues who will cover specific tasks, and clear actions before leaving. The semi-formal tone is respectful without being stiff, which suits a manager the writer knows."
+    },
+    {
+      "criterion": "coherence",
+      "text": "The paragraphs follow the order of the bullet points. Phrases such as 'I realise that ... so' and 'Before I leave' signal each new stage, and pronouns like 'He' and 'which' refer back clearly without repetition."
+    },
+    {
+      "criterion": "lexical",
+      "text": "Workplace collocations such as 'annual leave', 'main responsibilities', 'handover note' and 'outstanding issues' are natural and accurate. 'Forwarded' and 'acceptable' keep the register appropriate."
+    },
+    {
+      "criterion": "grammar",
+      "text": "Indirect questions ('whether I could take', 'whether these dates are acceptable') make requests polite. The passive voice ('have been processed', 'could be forwarded') focuses on the work rather than on who does it."
+    }
+  ],
+  "usefulLanguage": [
+    "I am writing to ask whether I could",
+    "I realise that",
+    "I have already spoken to",
+    "Before I leave, I will make sure that",
+    "Please let me know whether"
+  ]
+}

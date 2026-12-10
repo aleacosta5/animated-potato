@@ -78,6 +78,11 @@ button:hover,
 }
 
 .site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
   border-bottom: 1px solid var(--border);
   padding: 0.75rem 1.5rem;
 }
@@ -86,6 +91,46 @@ button:hover,
   font-weight: 700;
   color: var(--text);
   text-decoration: none;
+}
+
+.site-nav {
+  display: flex;
+  gap: 1rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.site-nav a[aria-current='page'] {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.writing-task {
+  max-width: 70ch;
+}
+
+.writing-prompt {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0 1.25rem;
+  margin: 1rem 0;
+}
+
+.model-answer {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0 1.25rem 0.5rem;
+  margin-top: 1.5rem;
+}
+
+.criteria-notes dt {
+  font-weight: 700;
+}
+
+.criteria-notes dd {
+  margin: 0 0 1rem;
 }
 
 .site-main {

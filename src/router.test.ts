@@ -13,4 +13,10 @@ describe('parseHash', () => {
   it.each(['#/practice/%', '#/practice/%E0%A4'])('treats malformed encoding in %s as not found', (hash) => {
     expect(parseHash(hash)).toEqual({ name: 'not-found' })
   })
+
+  it('routes to the writing list and decodes writing task ids', () => {
+    expect(parseHash('#/writing')).toEqual({ name: 'writing' })
+    expect(parseHash('#/writing/a%20b')).toEqual({ name: 'writing-task', taskId: 'a b' })
+    expect(parseHash('#/writing/%E0%A4')).toEqual({ name: 'not-found' })
+  })
 })

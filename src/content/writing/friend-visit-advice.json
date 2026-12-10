@@ -1,0 +1,52 @@
+{
+  "id": "friend-visit-advice",
+  "version": 1,
+  "skill": "writing",
+  "module": "general-training",
+  "task": 1,
+  "type": "informal-letter",
+  "title": "Advice for a Friend's Visit",
+  "prompt": {
+    "situation": "A friend is planning to visit your city for the first time and has asked you for advice.",
+    "instruction": "Write a letter to your friend. In your letter:",
+    "bullets": [
+      "suggest the best time of year to visit",
+      "recommend some places to go",
+      "offer to help during the visit"
+    ]
+  },
+  "modelAnswer": [
+    "Dear Jamie,",
+    "It was great to hear that you're finally coming to visit! You asked me when the best time would be, and honestly, I'd go for late September. The summer crowds have gone by then, but it's still warm enough to sit outside in the evenings, and the food festival takes place in the last week of the month.",
+    "There's plenty to see. You definitely shouldn't miss the old harbour, where you can take a boat out to the islands for the day. If the weather turns bad, the science museum is brilliant, and it's free on Sundays. I'd also recommend the night market near the station. The street food there is the best in the city, and it's much cheaper than eating in a restaurant.",
+    "I'd love to show you around, so let me know your dates as soon as you've booked. I can pick you up from the airport, and you're very welcome to stay in our spare room rather than paying for a hotel.",
+    "Can't wait to see you!",
+    "Love,",
+    "Marta"
+  ],
+  "notes": [
+    {
+      "criterion": "task",
+      "text": "Each bullet point is developed with reasons, not just listed: September is recommended because of the weather, fewer crowds and the festival, and each place comes with a reason to visit. The friendly tone fits a letter to a close friend."
+    },
+    {
+      "criterion": "coherence",
+      "text": "Each paragraph has one purpose: when to come, where to go, and how the writer will help. Short connecting phrases such as 'by then', 'also' and 'so' keep the letter flowing without sounding formal."
+    },
+    {
+      "criterion": "lexical",
+      "text": "Informal expressions such as 'I'd go for', 'You definitely shouldn't miss', 'show you around' and 'Can't wait' set the register. Natural collocations such as 'summer crowds' and 'spare room' add precision."
+    },
+    {
+      "criterion": "grammar",
+      "text": "Contractions suit the informal register. The letter still uses varied structures: a relative clause with 'where', a conditional ('If the weather turns bad'), and a comparison ('much cheaper than eating in a restaurant')."
+    }
+  ],
+  "usefulLanguage": [
+    "It was great to hear that",
+    "honestly, I'd go for",
+    "You definitely shouldn't miss",
+    "I'd love to show you around",
+    "you're very welcome to"
+  ]
+}
