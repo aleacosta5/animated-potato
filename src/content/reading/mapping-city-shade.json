@@ -1,0 +1,253 @@
+{
+  "id": "mapping-city-shade",
+  "version": 1,
+  "skill": "reading",
+  "module": "general-training",
+  "section": 3,
+  "title": "Mapping Shade in the City",
+  "topic": "Urban design and everyday travel",
+  "context": "General interest",
+  "estimatedMinutes": 15,
+  "summary": "A longer article about what a town learns when volunteers map shade from the pavement rather than from above.",
+  "stimulus": {
+    "kind": "text",
+    "passages": [
+      {
+        "id": "city-shade",
+        "title": "Mapping Shade in the City",
+        "paragraphs": [
+          {
+            "id": "city-shade-1",
+            "text": "From above, the square in front of Westmere's market looked like the obvious place to wait on a hot afternoon. A municipal map showed a broad canopy along its eastern edge. But on visiting the square at four, when many shoppers queued for the bus, surveyors found that the shadows fell behind the stop, on the far side of a fence. A street with less tree cover, a block away, offered a shaded pavement under a continuous row of shop awnings. What looked like a contradiction was really a difference between questions. The first map measured where trees grew. The surveyors wanted to know where people could stand or walk out of direct sun."
+          },
+          {
+            "id": "city-shade-2",
+            "text": "Sunlight reaches a street at angles that change through the day and with the seasons. A high wall can protect the pavement beside it in the morning and leave the same stretch exposed after lunch. The Westmere team chose to survey between two and five in the afternoon during summer, when the routes to the market and the station were busiest while it was still hot. This made the job small enough for volunteers, but it also set a limit on what the results could say. A shaded route on the map was not a promise of shade on a winter morning."
+          },
+          {
+            "id": "city-shade-3",
+            "text": "Initially the volunteers marked any stretch of pavement in shadow on a paper map. To their surprise, reports from different people on the same street often disagreed. These were not necessarily mistakes. One volunteer in the High Street had walked beside the library at half past two; another, an hour later, had stayed on the opposite pavement. Instead of averaging the two reports into a single score, the team asked volunteers to note the time and the side of the street for each observation."
+          },
+          {
+            "id": "city-shade-4",
+            "text": "The surveyors also realised that a brief stretch in the sun mattered little to some people and a great deal to others. Someone walking to the station might cross to a cooler pavement, but a passenger waiting for a bus could not move far without losing sight of the stop. The published map therefore marked crossings and waiting areas separately from walking routes. A shaded line along a street would not necessarily tell users about an exposed junction or a long wait in full sun."
+          },
+          {
+            "id": "city-shade-5",
+            "text": "Nor did the project try to measure how comfortable a street felt. On one visit, a narrow covered lane felt stuffier than the open square, where there was a breeze. On another, people complained about heat coming off a wall even while they stood in shadow. The volunteers noted such comments separately rather than folding them into the shade rating. How warm a person feels depends on more than whether the sun is shining on them, and a more complete assessment would require measurements the group had not set out to collect."
+          },
+          {
+            "id": "city-shade-6",
+            "text": "The council used the findings to decide where to try different improvements. At an exposed bus stop with a wide pavement it proposed a shelter, which could provide shade as soon as it was installed. On a broad approach to the station it planned to plant trees, even though they would take years to shade much of the pavement. The trees could eventually cover more of the route than a series of small shelters. The immediate need at a waiting point and the longer-term needs along a whole route called for different responses."
+          },
+          {
+            "id": "city-shade-7",
+            "text": "Not every street received the same attention. Volunteers tended to select routes they already knew, which meant familiar shopping streets were surveyed repeatedly while parts of the surrounding neighbourhood were missed. The group marked these gaps as 'not surveyed' rather than leaving them blank. Otherwise, someone looking at the map might have taken the lack of a shaded line as evidence that a street had no shade. The group used those labels to suggest where new volunteers could begin."
+          },
+          {
+            "id": "city-shade-8",
+            "text": "The group did not wait until every street had been visited before publishing. One bus stop could be made more usable while the rest of the neighbourhood was still being surveyed. But the group dated each map and gave users a way to report changes. Scaffolding may come down, an awning may be taken in, and a sheltered route can look quite different the following summer. The project was less about producing a final picture than about making the street conditions visible enough to improve, then checking what had changed."
+          }
+        ]
+      }
+    ]
+  },
+  "questionGroups": [
+    {
+      "id": "city-shade-single-choice",
+      "type": "single-choice",
+      "instructions": "Questions 1–8. Choose the correct letter, A–D.",
+      "items": [
+        {
+          "id": "q1-market-example",
+          "numbers": [1],
+          "prompt": "Why does the writer compare the market square with the street nearby?",
+          "options": [
+            { "id": "A", "text": "To show that the surveyors found an error in the mapped location of the trees." },
+            { "id": "B", "text": "To explain why people preferred to wait near the market even in hot weather." },
+            { "id": "C", "text": "To show that a map of tree cover does not always reveal where people can use the shade." },
+            { "id": "D", "text": "To argue that shop awnings are better than trees at shading public spaces." }
+          ],
+          "answer": ["C"],
+          "explanation": "The tree map answered where trees grew, not where people could actually use their shade. The trees were not mapped incorrectly; their shadow was behind a fence at the time shoppers needed it. The awnings are an example, not a general claim that they are better than trees.",
+          "evidence": [
+            {
+              "paragraphId": "city-shade-1",
+              "quote": "The first map measured where trees grew. The surveyors wanted to know where people could stand or walk out of direct sun."
+            }
+          ]
+        },
+        {
+          "id": "q2-survey-hours",
+          "numbers": [2],
+          "prompt": "Why did the team choose to survey in the afternoon during summer?",
+          "options": [
+            { "id": "A", "text": "The routes the team was interested in were busiest then, while it was still hot." },
+            { "id": "B", "text": "Afternoon shadows were expected to be more stable than morning shadows." },
+            { "id": "C", "text": "Results from those hours would show which routes were shaded year-round." },
+            { "id": "D", "text": "The volunteers were known to be more available in the afternoon than in the morning." }
+          ],
+          "answer": ["A"],
+          "explanation": "The hours covered busy use of key routes in hot conditions. Limiting the hours made the work manageable, but the passage does not compare volunteers' availability at different times, and the results do not apply year-round.",
+          "evidence": [
+            {
+              "paragraphId": "city-shade-2",
+              "quote": "The Westmere team chose to survey between two and five in the afternoon during summer, when the routes to the market and the station were busiest while it was still hot."
+            }
+          ]
+        },
+        {
+          "id": "q3-disagreeing-reports",
+          "numbers": [3],
+          "prompt": "How did the team respond when observations on the same street disagreed?",
+          "options": [
+            { "id": "A", "text": "It used an average of the reports to give the street a single rating." },
+            { "id": "B", "text": "It kept the earlier report on the assumption that it was more accurate." },
+            { "id": "C", "text": "It assigned each volunteer to a different street to avoid duplicate work." },
+            { "id": "D", "text": "It asked volunteers to record when and on which side they observed the shade." }
+          ],
+          "answer": ["D"],
+          "explanation": "The differences could reflect the time and side of the street, so the team recorded both instead of treating the reports as mistakes or averaging them away.",
+          "evidence": [
+            {
+              "paragraphId": "city-shade-3",
+              "quote": "Instead of averaging the two reports into a single score, the team asked volunteers to note the time and the side of the street for each observation."
+            }
+          ]
+        },
+        {
+          "id": "q4-waiting-passenger",
+          "numbers": [4],
+          "prompt": "What does the example of the waiting passenger illustrate?",
+          "options": [
+            { "id": "A", "text": "A short, exposed section of a walk is a problem for everyone." },
+            { "id": "B", "text": "Nearby shade is not always a practical option for someone who needs to stay in one place." },
+            { "id": "C", "text": "Passengers usually prefer to wait in the sun to get a clearer view of the road." },
+            { "id": "D", "text": "The exposed parts of a journey are mainly caused by a lack of safe crossings." }
+          ],
+          "answer": ["B"],
+          "explanation": "A person walking can move to another pavement, but a bus passenger needs to stay near the stop. Nearby shade is only useful if the passenger can wait there without losing sight of the stop.",
+          "evidence": [
+            {
+              "paragraphId": "city-shade-4",
+              "quote": "Someone walking to the station might cross to a cooler pavement, but a passenger waiting for a bus could not move far without losing sight of the stop."
+            }
+          ]
+        },
+        {
+          "id": "q5-comfort",
+          "numbers": [5],
+          "prompt": "What does the account of the covered lane and the open square suggest about the map?",
+          "options": [
+            { "id": "A", "text": "Its shade ratings cannot tell users which places will feel most comfortable." },
+            { "id": "B", "text": "It should show the open square as shaded whenever there is a breeze." },
+            { "id": "C", "text": "Shade ratings are more accurate for open spaces than for narrow streets." },
+            { "id": "D", "text": "The group's measurements showed that the lane was hotter than the square." }
+          ],
+          "answer": ["A"],
+          "explanation": "The square had a breeze and the covered lane felt stuffier. A shade rating describes exposure to direct sun, not overall comfort, and the group did not collect the measurements needed to compare temperatures.",
+          "evidence": [
+            {
+              "paragraphId": "city-shade-5",
+              "quote": "On one visit, a narrow covered lane felt stuffier than the open square, where there was a breeze."
+            },
+            {
+              "paragraphId": "city-shade-5",
+              "quote": "How warm a person feels depends on more than whether the sun is shining on them"
+            }
+          ]
+        },
+        {
+          "id": "q6-station-trees",
+          "numbers": [6],
+          "prompt": "Why did the council plan to plant trees along the approach to the station?",
+          "options": [
+            { "id": "A", "text": "They could provide relief there sooner than shelters could." },
+            { "id": "B", "text": "There was not enough room there to install a shelter." },
+            { "id": "C", "text": "They would cost less to maintain than a set of shelters." },
+            { "id": "D", "text": "Over time they could shade a greater length of the route than small shelters." }
+          ],
+          "answer": ["D"],
+          "explanation": "Trees take time to grow but could eventually shade more of the route. The passage does not attribute the choice to available space or maintenance costs, and it presents shelters as a faster option.",
+          "evidence": [
+            {
+              "paragraphId": "city-shade-6",
+              "quote": "The trees could eventually cover more of the route than a series of small shelters."
+            }
+          ]
+        },
+        {
+          "id": "q7-survey-gaps",
+          "numbers": [7],
+          "prompt": "What misunderstanding did the 'not surveyed' label help prevent?",
+          "options": [
+            { "id": "A", "text": "Assuming that the street could not be reached on foot." },
+            { "id": "B", "text": "Assuming that only a single volunteer had visited the street." },
+            { "id": "C", "text": "Assuming that an unmarked street had no shade." },
+            { "id": "D", "text": "Assuming that a street would not be surveyed in future." }
+          ],
+          "answer": ["C"],
+          "explanation": "The label distinguishes a lack of observations from an observation that there was no shade. The group hoped new volunteers would survey those streets, so the label did not rule that out.",
+          "evidence": [
+            {
+              "paragraphId": "city-shade-7",
+              "quote": "The group marked these gaps as 'not surveyed' rather than leaving them blank. Otherwise, someone looking at the map might have taken the lack of a shaded line as evidence that a street had no shade."
+            }
+          ]
+        },
+        {
+          "id": "q8-publishing-approach",
+          "numbers": [8],
+          "prompt": "Which principle best describes the group's approach to publishing the map?",
+          "options": [
+            { "id": "A", "text": "Delay publication until all streets can be compared fairly." },
+            { "id": "B", "text": "Share useful findings as they become available and keep track of changes." },
+            { "id": "C", "text": "Record only shade from permanent objects so the map stays accurate." },
+            { "id": "D", "text": "Use public reports in place of field observations once the first map is released." }
+          ],
+          "answer": ["B"],
+          "explanation": "The group published before it had complete coverage so that improvements could start. Dating the maps and inviting updates recognised that conditions would change; the passage does not say that public reports replaced fieldwork.",
+          "evidence": [
+            {
+              "paragraphId": "city-shade-8",
+              "quote": "The group did not wait until every street had been visited before publishing. One bus stop could be made more usable while the rest of the neighbourhood was still being surveyed. But the group dated each map and gave users a way to report changes."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "city-shade-choose-two",
+      "type": "multi-choice",
+      "instructions": "Questions 9–10. Choose TWO letters, A–E.",
+      "items": [
+        {
+          "id": "q9-10-separate-observations",
+          "numbers": [9, 10],
+          "prompt": "Which TWO kinds of information did the team record separately from its walking-route shade ratings?",
+          "options": [
+            { "id": "A", "text": "The position of crossings and places where people wait." },
+            { "id": "B", "text": "The opening hours of shops with awnings." },
+            { "id": "C", "text": "The number of pedestrians on each surveyed pavement." },
+            { "id": "D", "text": "Differences in street temperatures measured by volunteers." },
+            { "id": "E", "text": "Comments on how warm a place felt." }
+          ],
+          "answer": ["A", "E"],
+          "explanation": "Crossings and waiting areas had their own markings, and comments about warmth were kept out of the shade rating. Shop hours and pedestrian counts are not mentioned as records, and the project did not take the measurements needed to assess comfort.",
+          "evidence": [
+            {
+              "paragraphId": "city-shade-4",
+              "quote": "The published map therefore marked crossings and waiting areas separately from walking routes.",
+              "supports": "A"
+            },
+            {
+              "paragraphId": "city-shade-5",
+              "quote": "On another, people complained about heat coming off a wall even while they stood in shadow. The volunteers noted such comments separately rather than folding them into the shade rating.",
+              "supports": "E"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

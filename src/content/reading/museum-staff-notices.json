@@ -1,0 +1,213 @@
+{
+  "id": "museum-staff-notices",
+  "version": 1,
+  "skill": "reading",
+  "module": "general-training",
+  "section": 2,
+  "title": "Museum Staff Notices",
+  "topic": "Shift swaps and staff training",
+  "context": "Workplace",
+  "estimatedMinutes": 12,
+  "summary": "Two workplace texts explain how museum staff swap shifts and book training workshops.",
+  "stimulus": {
+    "kind": "text",
+    "passages": [
+      {
+        "id": "shift-swaps",
+        "title": "North Quay Museum: Changing a Visitor Services Shift",
+        "paragraphs": [
+          {
+            "id": "shift-swaps-1",
+            "text": "The rota is published two weeks ahead. If you cannot work a shift that starts in less than 24 hours, phone the duty manager rather than using the swap form. This applies even if a colleague has already offered to cover for you."
+          },
+          {
+            "id": "shift-swaps-2",
+            "text": "You may swap shifts only if both employees are trained for the desk they will cover. A colleague trained for the shop, for instance, cannot take a ticket-desk shift unless they have also completed ticket-desk training. Agree the details with your colleague before either of you submits a request. Only one of you needs to complete the form; it asks for both names and the dates and times of the shifts involved."
+          },
+          {
+            "id": "shift-swaps-3",
+            "text": "Sending the form does not change the rota. The duty manager checks that each desk will still have enough staff and emails both colleagues once a swap is approved. Until you receive that email, you are still responsible for your original shift, even if the other person has confirmed the arrangement by message. If the request is refused, the email explains why; you may submit a different proposal if the shift is still at least 24 hours away."
+          }
+        ]
+      },
+      {
+        "id": "staff-workshops",
+        "title": "North Quay Museum: Staff Workshop Bookings",
+        "paragraphs": [
+          {
+            "id": "staff-workshops-1",
+            "text": "The museum offers short workshops in handling objects, writing display labels and welcoming school groups. Permanent and fixed-term employees can book a place, including those in their first month. Volunteers use a separate training calendar. All workshops are free, but places are limited because most sessions involve practical work in small groups."
+          },
+          {
+            "id": "staff-workshops-2",
+            "text": "Before booking a workshop that falls during your normal working hours, ask your team leader to agree how your duties will be covered. If your team leader approves the arrangement, you may attend in paid work time. Workshops outside your normal working hours are optional and do not count as overtime."
+          },
+          {
+            "id": "staff-workshops-3",
+            "text": "A confirmation email includes any preparation you need to do. Where the workshop requires you to read something beforehand, the material is provided as an attachment; there is no need to print it unless the email asks you to. If the workshop is full, you can join a waiting list. Places that become available are offered in the order that staff joined the list, not in the order they first tried to book."
+          },
+          {
+            "id": "staff-workshops-4",
+            "text": "To give others a chance to attend, cancel through the booking system as soon as you know you cannot come. If the workshop is on the same day, call the training office instead: the system no longer accepts cancellations once the day has started. After the session, the trainer records attendance. Keep the confirmation email for your own reference, but it does not count as proof of attendance."
+          }
+        ]
+      }
+    ]
+  },
+  "questionGroups": [
+    {
+      "id": "museum-single-choice",
+      "type": "single-choice",
+      "instructions": "Questions 1–6. Choose the correct letter, A–D. Questions 1–3 refer to the shift notice; Questions 4–6 refer to the workshop notice.",
+      "items": [
+        {
+          "id": "q1-short-notice-shift",
+          "numbers": [1],
+          "prompt": "A shift starts in ten hours and a colleague has offered to cover it. What should the employee who cannot work do?",
+          "options": [
+            { "id": "A", "text": "Submit a swap form giving both names." },
+            { "id": "B", "text": "Ask the colleague to complete the swap form." },
+            { "id": "C", "text": "Call the duty manager." },
+            { "id": "D", "text": "Let the colleague take the shift without telling the manager." }
+          ],
+          "answer": ["C"],
+          "explanation": "The shift starts in less than 24 hours, so the employee must call the duty manager. A colleague's offer to cover does not remove that requirement, and neither employee should use the form.",
+          "evidence": [
+            {
+              "paragraphId": "shift-swaps-1",
+              "quote": "If you cannot work a shift that starts in less than 24 hours, phone the duty manager rather than using the swap form. This applies even if a colleague has already offered to cover for you."
+            }
+          ]
+        },
+        {
+          "id": "q2-desk-training",
+          "numbers": [2],
+          "prompt": "What training must a colleague have completed to be eligible to take a ticket-desk shift?",
+          "options": [
+            { "id": "A", "text": "Training for the shop only." },
+            { "id": "B", "text": "Training for every visitor services desk." },
+            { "id": "C", "text": "Training for either the shop or the ticket desk." },
+            { "id": "D", "text": "Training for the ticket desk." }
+          ],
+          "answer": ["D"],
+          "explanation": "The colleague needs training for the desk they will cover. Shop training alone does not qualify them, and the notice does not require training for the other desks.",
+          "evidence": [
+            {
+              "paragraphId": "shift-swaps-2",
+              "quote": "A colleague trained for the shop, for instance, cannot take a ticket-desk shift unless they have also completed ticket-desk training."
+            }
+          ]
+        },
+        {
+          "id": "q3-swap-approval",
+          "numbers": [3],
+          "prompt": "When is an employee no longer responsible for their original shift under the swap procedure?",
+          "options": [
+            { "id": "A", "text": "As soon as they submit the swap form." },
+            { "id": "B", "text": "When they receive an email approving the swap." },
+            { "id": "C", "text": "When their colleague confirms the plan by message." },
+            { "id": "D", "text": "As soon as they find two shifts that suit both people." }
+          ],
+          "answer": ["B"],
+          "explanation": "The duty manager must approve the swap and notify the employee by email. Agreement between colleagues and submitting the form are steps in the process, not approval.",
+          "evidence": [
+            {
+              "paragraphId": "shift-swaps-3",
+              "quote": "The duty manager checks that each desk will still have enough staff and emails both colleagues once a swap is approved. Until you receive that email, you are still responsible for your original shift, even if the other person has confirmed the arrangement by message."
+            }
+          ]
+        },
+        {
+          "id": "q4-workshop-eligibility",
+          "numbers": [4],
+          "prompt": "What does the notice say about who can book these workshops?",
+          "options": [
+            { "id": "A", "text": "Employees on fixed-term contracts can book in their first month." },
+            { "id": "B", "text": "Employees can book only after their first month." },
+            { "id": "C", "text": "Volunteers use the same training calendar as employees." },
+            { "id": "D", "text": "Only permanent employees can book a workshop." }
+          ],
+          "answer": ["A"],
+          "explanation": "Both types of employee can book, even in their first month. Volunteers use a separate calendar.",
+          "evidence": [
+            {
+              "paragraphId": "staff-workshops-1",
+              "quote": "Permanent and fixed-term employees can book a place, including those in their first month. Volunteers use a separate training calendar."
+            }
+          ]
+        },
+        {
+          "id": "q5-waiting-list",
+          "numbers": [5],
+          "prompt": "When a place opens up in a full workshop, what determines who is offered it first?",
+          "options": [
+            { "id": "A", "text": "Who first tried to book the workshop." },
+            { "id": "B", "text": "Who has been employed the longest." },
+            { "id": "C", "text": "Who joined the waiting list first." },
+            { "id": "D", "text": "Who received their team leader's approval first." }
+          ],
+          "answer": ["C"],
+          "explanation": "Priority depends on when staff joined the waiting list. The notice explicitly distinguishes that from when they first tried to book, and neither length of employment nor the timing of approval affects the order.",
+          "evidence": [
+            {
+              "paragraphId": "staff-workshops-3",
+              "quote": "Places that become available are offered in the order that staff joined the list, not in the order they first tried to book."
+            }
+          ]
+        },
+        {
+          "id": "q6-same-day-cancellation",
+          "numbers": [6],
+          "prompt": "Someone learns in the morning that they cannot attend a workshop that afternoon. How should they cancel?",
+          "options": [
+            { "id": "A", "text": "Cancel through the online booking system." },
+            { "id": "B", "text": "Telephone the training office." },
+            { "id": "C", "text": "Ask their team leader to change the attendance record." },
+            { "id": "D", "text": "Reply to the email confirming their place." }
+          ],
+          "answer": ["B"],
+          "explanation": "The booking system no longer accepts cancellations on the day of the workshop. The notice directs staff to call the training office instead.",
+          "evidence": [
+            {
+              "paragraphId": "staff-workshops-4",
+              "quote": "If the workshop is on the same day, call the training office instead: the system no longer accepts cancellations once the day has started."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "workshops-choose-two",
+      "type": "multi-choice",
+      "instructions": "Questions 7–8. Choose TWO letters, A–E.",
+      "items": [
+        {
+          "id": "q7-8-workshop-arrangements",
+          "numbers": [7, 8],
+          "prompt": "Which TWO statements about staff workshops are true?",
+          "options": [
+            { "id": "A", "text": "Workshops outside normal hours count as overtime." },
+            { "id": "B", "text": "Required reading is sent with the confirmation email." },
+            { "id": "C", "text": "The confirmation email proves that an employee attended." },
+            { "id": "D", "text": "Employees can attend in paid work time if their team leader approves cover for their duties." },
+            { "id": "E", "text": "Staff must print all required reading before attending." }
+          ],
+          "answer": ["B", "D"],
+          "explanation": "The confirmation email includes required reading as an attachment, and employees can attend in paid time if their team leader approves cover. Workshops outside normal hours are not overtime. The confirmation is not proof of attendance, and printing is not always required.",
+          "evidence": [
+            {
+              "paragraphId": "staff-workshops-3",
+              "quote": "A confirmation email includes any preparation you need to do. Where the workshop requires you to read something beforehand, the material is provided as an attachment",
+              "supports": "B"
+            },
+            {
+              "paragraphId": "staff-workshops-2",
+              "quote": "Before booking a workshop that falls during your normal working hours, ask your team leader to agree how your duties will be covered. If your team leader approves the arrangement, you may attend in paid work time.",
+              "supports": "D"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
