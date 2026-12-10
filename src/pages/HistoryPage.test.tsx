@@ -154,6 +154,40 @@ describe('HistoryPage', () => {
     expect(readAttempts()).toEqual([])
   })
 
+  it('prevents clearing history while an import file is still being read', async () => {
+    const user = userEvent.setup()
+    writeAttempts([attempt])
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    let finishRead!: (contents: string) => void
+    const text = vi.spyOn(File.prototype, 'text').mockImplementation(
+      () => new Promise((resolve) => {
+        finishRead = resolve
+      }),
+    )
+    render(<HistoryPage />)
+
+    try {
+      const incoming = {
+        ...attempt,
+        id: '00000000-0000-4000-8000-000000000002',
+        completedAt: '2026-12-02T10:00:00Z',
+      }
+      const file = new File([serializeAttemptArchive([incoming])], 'history.json', { type: 'application/json' })
+      await user.upload(screen.getByLabelText('Import history file'), file)
+
+      expect(await screen.findByRole('status')).toHaveTextContent('Importing')
+      const clearButton = screen.getByRole('button', { name: 'Clear history' })
+      expect(clearButton).toBeDisabled()
+      finishRead(serializeAttemptArchive([incoming]))
+      expect(await screen.findByRole('status')).toHaveTextContent('Imported 1 new attempt')
+
+      await user.click(clearButton)
+      expect(readAttempts()).toEqual([])
+    } finally {
+      text.mockRestore()
+    }
+  })
+
   it('refreshes visible attempts after a partial import fails from a storage quota error', async () => {
     const user = userEvent.setup()
     render(<HistoryPage />)

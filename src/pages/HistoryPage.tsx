@@ -28,6 +28,7 @@ export function HistoryPage() {
   })
   const { attempts, error } = history
   const [status, setStatus] = useState('')
+  const [isImporting, setIsImporting] = useState(false)
 
   const setAttempts = (nextAttempts: Attempt[]) =>
     setHistory((current) => ({ ...current, attempts: nextAttempts }))
@@ -84,6 +85,8 @@ export function HistoryPage() {
       return
     }
 
+    setIsImporting(true)
+    setStatus('Importing history file…')
     try {
       const imported = parseAttemptArchive(await file.text())
       const existing = readAttempts()
@@ -104,6 +107,8 @@ export function HistoryPage() {
           `Could not import history: ${describeError(caught)} Could not refresh saved attempts: ${describeError(refreshError)}`,
         )
       }
+    } finally {
+      setIsImporting(false)
     }
   }
 
@@ -139,6 +144,7 @@ export function HistoryPage() {
             type="file"
             accept="application/json,.json"
             aria-label="Import history file"
+            disabled={isImporting}
             onChange={(event) => {
               const file = event.currentTarget.files?.[0]
               event.currentTarget.value = ''
@@ -150,7 +156,7 @@ export function HistoryPage() {
           type="button"
           className="button-secondary"
           onClick={removeHistory}
-          disabled={attempts.length === 0 && !error}
+          disabled={isImporting || (attempts.length === 0 && !error)}
         >
           Clear history
         </button>
