@@ -9,6 +9,7 @@ import {
   writeAttempts,
   type Attempt,
 } from '../attempts'
+import { hrefs } from '../router'
 import { HistoryPage } from './HistoryPage'
 
 const attempt: Attempt = {
@@ -28,6 +29,14 @@ beforeEach(() => {
 })
 
 describe('HistoryPage', () => {
+  it('links each saved attempt to its review page', () => {
+    writeAttempts([attempt])
+    render(<HistoryPage />)
+
+    const link = screen.getByRole('link', { name: /Review Community Centre Notices/ })
+    expect(link).toHaveAttribute('href', hrefs.historyAttempt(attempt.id))
+  })
+
   it('imports valid history and merges it with existing attempts', async () => {
     const user = userEvent.setup()
     render(<HistoryPage />)

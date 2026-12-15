@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import {
   attemptStoragePrefix,
   clearAttempts,
+  findAttempt,
   getAttemptExport,
   mergeAttempts,
   parseAttemptArchive,
@@ -129,5 +130,25 @@ describe('attempt history', () => {
     )
 
     expect(() => readAttempts()).toThrow('Saved attempt history is invalid')
+  })
+
+  it('finds individual v1 and v2 attempts by ID and rejects invalid stored records', () => {
+    const typed: Attempt = { ...second, responses: { location: 'Side room' } }
+    saveAttempt(first)
+    saveAttempt(typed)
+
+    expect(findAttempt(first.id)).toEqual(first)
+    expect(findAttempt(typed.id)).toEqual(typed)
+    expect(findAttempt('00000000-0000-4000-8000-000000000099')).toBeUndefined()
+    expect(findAttempt('not-a-uuid')).toBeUndefined()
+
+    window.localStorage.setItem(`${attemptStoragePrefix}${first.id}`, '{')
+    expect(() => findAttempt(first.id)).toThrow('not valid JSON')
+
+    window.localStorage.setItem(
+      `${attemptStoragePrefix}${first.id}`,
+      JSON.stringify({ ...first, id: second.id }),
+    )
+    expect(() => findAttempt(first.id)).toThrow('Saved attempt history is invalid')
   })
 })

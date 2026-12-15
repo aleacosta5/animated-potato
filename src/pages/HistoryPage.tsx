@@ -176,19 +176,31 @@ export function HistoryPage() {
         <p className="empty-history">No saved attempts yet. Complete a practice set to see your scores here.</p>
       ) : (
         <ol className="history-list">
-          {attempts.map((attempt) => (
-            <li key={attempt.id} className="history-entry">
-              <div>
-                <h2>{attempt.setTitle}</h2>
-                <p className="set-meta">
-                  Section {attempt.section} · {new Date(attempt.completedAt).toLocaleString()}
-                </p>
-              </div>
-              <p className="history-score" aria-label={`${attempt.earnedMarks} of ${attempt.maxMarks} marks`}>
-                {attempt.earnedMarks} / {attempt.maxMarks}
-              </p>
-            </li>
-          ))}
+          {attempts.map((attempt) => {
+            const completedAt = new Date(attempt.completedAt).toLocaleString()
+            return (
+              <li key={attempt.id} className="history-entry">
+                <div>
+                  <h2>{attempt.setTitle}</h2>
+                  <p className="set-meta">
+                    Section {attempt.section} · {completedAt}
+                  </p>
+                </div>
+                <div className="history-entry-actions">
+                  <p className="history-score" aria-label={`${attempt.earnedMarks} of ${attempt.maxMarks} marks`}>
+                    {attempt.earnedMarks} / {attempt.maxMarks}
+                  </p>
+                  <a
+                    className="button button-secondary"
+                    href={hrefs.historyAttempt(attempt.id)}
+                    aria-label={`Review ${attempt.setTitle} (${completedAt})`}
+                  >
+                    Review
+                  </a>
+                </div>
+              </li>
+            )
+          })}
         </ol>
       )}
     </>

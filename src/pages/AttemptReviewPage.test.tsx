@@ -1,0 +1,128 @@
+import { act, render, screen, waitFor } from '@testing-library/react'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { attemptStoragePrefix, clearAttempts, readAttempts, saveAttempt, type Attempt } from '../attempts'
+import { findPracticeSet } from '../content'
+import { hrefs } from '../router'
+import { scoreSet } from '../scoring'
+import { AttemptReviewPage } from './AttemptReviewPage'
+
+const mixedSet = findPracticeSet('tool-library-returns')!
+const choiceSet = findPracticeSet('community-centre-notices')!
+
+function makeAttempt(set = mixedSet, responses: Attempt['responses'] = {}, overrides: Partial<Attempt> = {}): Attempt {
+  const result = scoreSet(set, responses)
+  return {
+    id: '00000000-0000-4000-8000-000000000010',
+    setId: set.id,
+    setTitle: set.title,
+    setVersion: set.version,
+    section: set.section,
+    completedAt: '2026-12-01T10:00:00.000Z',
+    earnedMarks: result.earnedMarks,
+    maxMarks: result.maxMarks,
+    responses,
+    ...overrides,
+  }
+}
+
+beforeEach(() => {
+  window.localStorage.clear()
+})
+
+describe('AttemptReviewPage', () => {
+  it('reconstructs saved answers, marks, explanations, and evidence without creating a new attempt', () => {
+    const attempt = makeAttempt(mixedSet, {
+      'q1-scan-separately': ['A'],
+      'q2-check-before-closing': ['B'],
+      'q3-reminder-email': ['C'],
+      'q4-waiting-area': 'RETURNS TRAY',
+      'q5-damage-marker': 'the red tag',
+    })
+    saveAttempt(attempt)
+
+    render(<AttemptReviewPage attemptId={attempt.id} />)
+
+    expect(screen.getByRole('heading', { level: 1, name: mixedSet.title })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'Saved result' })).toBeInTheDocument()
+    expect(screen.getByText('4 / 6')).toBeInTheDocument()
+    expect(screen.getByText('True / False / Not Given: 3 / 3')).toBeInTheDocument()
+    expect(screen.getByText('Sentence completion: 1 / 3')).toBeInTheDocument()
+    expect(screen.getByText('RETURNS TRAY', { exact: true })).toBeInTheDocument()
+    expect(screen.getByText('the red tag', { exact: true })).toBeInTheDocument()
+    expect(screen.getByText('Your answer exceeds the word limit.')).toBeInTheDocument()
+    expect(screen.getByText(mixedSet.questionGroups[0].items[0].explanation)).toBeInTheDocument()
+    expect(screen.getByText(`“${mixedSet.questionGroups[0].items[0].evidence[0].quote}”`)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Practice this set again' })).toHaveAttribute(
+      'href',
+      hrefs.practice(mixedSet.id),
+    )
+    expect(readAttempts()).toEqual([attempt])
+  })
+
+  it('keeps saved marks visible and explains when the practice set is missing', () => {
+    const attempt = makeAttempt(choiceSet, {}, { setId: 'retired-set', setTitle: 'Retired Notices', earnedMarks: 5, maxMarks: 8 })
+    saveAttempt(attempt)
+
+    render(<AttemptReviewPage attemptId={attempt.id} />)
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Retired Notices' })).toBeInTheDocument()
+    expect(screen.getByText('5 / 8')).toBeInTheDocument()
+    expect(screen.getByText(/no longer included in the app/i)).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Practice/i })).not.toBeInTheDocument()
+    expect(readAttempts()).toEqual([attempt])
+  })
+
+  it('keeps saved marks visible and explains when the practice set version changed', () => {
+    const attempt = makeAttempt(choiceSet, {}, { setVersion: choiceSet.version + 1, earnedMarks: 6, maxMarks: 8 })
+    saveAttempt(attempt)
+
+    render(<AttemptReviewPage attemptId={attempt.id} />)
+
+    expect(screen.getByRole('heading', { level: 1, name: choiceSet.title })).toBeInTheDocument()
+    expect(screen.getByText('6 / 8')).toBeInTheDocument()
+    expect(screen.getByText(/has been updated since you completed this attempt/i)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Practice current set' })).toHaveAttribute(
+      'href',
+      hrefs.practice(choiceSet.id),
+    )
+    expect(readAttempts()).toEqual([attempt])
+  })
+
+  it('keeps saved marks visible and explains when saved scores are inconsistent with responses', () => {
+    const attempt = makeAttempt(choiceSet, {}, { earnedMarks: 7, maxMarks: 8 })
+    saveAttempt(attempt)
+
+    render(<AttemptReviewPage attemptId={attempt.id} />)
+
+    expect(screen.getByRole('heading', { level: 1, name: choiceSet.title })).toBeInTheDocument()
+    expect(screen.getByText('7 / 8')).toBeInTheDocument()
+    expect(screen.getByText(/do not match the saved score or questions/i)).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { level: 2, name: 'Saved result' })).not.toBeInTheDocument()
+    expect(readAttempts()).toEqual([attempt])
+  })
+
+  it('shows a not-found state when the attempt is missing and updates if cleared in another tab', async () => {
+    const attempt = makeAttempt(choiceSet, {})
+    saveAttempt(attempt)
+
+    render(<AttemptReviewPage attemptId={attempt.id} />)
+    expect(screen.getByRole('heading', { level: 2, name: 'Saved result' })).toBeInTheDocument()
+
+    clearAttempts()
+    act(() => window.dispatchEvent(new Event('storage')))
+
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { level: 1, name: 'Saved attempt not found' })).toBeInTheDocument(),
+    )
+  })
+
+  it('shows a storage error when the saved attempt record is invalid', () => {
+    const id = '00000000-0000-4000-8000-000000000011'
+    window.localStorage.setItem(`${attemptStoragePrefix}${id}`, '{')
+
+    render(<AttemptReviewPage attemptId={id} />)
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Saved attempt unavailable' })).toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent('not valid JSON')
+  })
+})

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { PracticeSet, QuestionItem, QuestionType } from '../content/schema'
 import { questionTypeLabels } from '../content/schema'
 import { hrefs } from '../router'
@@ -23,11 +24,25 @@ function describeAnswers(item: QuestionItem, type: QuestionType, values: string[
 interface Props {
   set: PracticeSet
   result: SetResult
-  onRetry: () => void
-  saveError: string
+  onRetry?: () => void
+  saveError?: string
+  heading?: string
+  note?: string
+  actions?: ReactNode
 }
 
-export function ResultsView({ set, result, onRetry, saveError }: Props) {
+const defaultNote =
+  'This is a raw score for a mini practice set, not an IELTS band score. Attempts are saved only in this browser. Export a backup from attempt history to move them to another device.'
+
+export function ResultsView({
+  set,
+  result,
+  onRetry,
+  saveError,
+  heading = 'Your result',
+  note = defaultNote,
+  actions,
+}: Props) {
   const passageTitles = new Map(
     set.stimulus.passages.flatMap((passage) => passage.paragraphs.map((p) => [p.id, passage.title] as const)),
   )
@@ -35,7 +50,7 @@ export function ResultsView({ set, result, onRetry, saveError }: Props) {
 
   return (
     <section className="results" aria-labelledby="results-heading">
-      <h2 id="results-heading" tabIndex={-1}>Your result</h2>
+      <h2 id="results-heading" tabIndex={-1}>{heading}</h2>
       <p className="score">
         <strong>
           {result.earnedMarks} / {result.maxMarks}
@@ -49,18 +64,21 @@ export function ResultsView({ set, result, onRetry, saveError }: Props) {
           </li>
         ))}
       </ul>
-      <p className="note">
-        This is a raw score for a mini practice set, not an IELTS band score. Attempts are saved only in this browser.
-        Export a backup from attempt history to move them to another device.
-      </p>
+      <p className="note">{note}</p>
       {saveError && <p role="alert">{saveError}</p>}
       <div className="actions">
-        <button type="button" onClick={onRetry}>
-          Try again
-        </button>
-        <a className="button button-secondary" href={hrefs.library}>
-          Back to practice sets
-        </a>
+        {actions ?? (
+          <>
+            {onRetry && (
+              <button type="button" onClick={onRetry}>
+                Try again
+              </button>
+            )}
+            <a className="button button-secondary" href={hrefs.library}>
+              Back to practice sets
+            </a>
+          </>
+        )}
       </div>
 
       <ol className="review-list">

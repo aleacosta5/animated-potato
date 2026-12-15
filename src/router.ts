@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 export type Route =
   | { name: 'library' }
   | { name: 'history' }
+  | { name: 'history-attempt'; attemptId: string }
   | { name: 'practice'; setId: string }
   | { name: 'writing' }
   | { name: 'writing-task'; taskId: string }
@@ -22,6 +23,11 @@ export function parseHash(hash: string): Route {
   const path = hash.replace(/^#/, '') || '/'
   if (path === '/') return { name: 'library' }
   if (path === '/history') return { name: 'history' }
+  const historyAttempt = /^\/history\/([^/]+)$/.exec(path)
+  if (historyAttempt) {
+    const attemptId = decodeId(historyAttempt[1])
+    return attemptId === undefined ? { name: 'not-found' } : { name: 'history-attempt', attemptId }
+  }
   if (path === '/writing') return { name: 'writing' }
   if (path === '/speaking') return { name: 'speaking' }
   const practice = /^\/practice\/([^/]+)$/.exec(path)
@@ -45,6 +51,7 @@ export function parseHash(hash: string): Route {
 export const hrefs = {
   library: '#/',
   history: '#/history',
+  historyAttempt: (attemptId: string) => `#/history/${encodeURIComponent(attemptId)}`,
   practice: (setId: string) => `#/practice/${encodeURIComponent(setId)}`,
   writing: '#/writing',
   writingTask: (taskId: string) => `#/writing/${encodeURIComponent(taskId)}`,
