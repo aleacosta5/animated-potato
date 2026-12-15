@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { PracticeSet, QuestionItem, QuestionType } from '../content/schema'
 import { questionTypeLabels } from '../content/schema'
 import { hrefs } from '../router'
@@ -31,6 +31,11 @@ interface Props {
   actions?: ReactNode
 }
 
+type ReviewFilter = 'all' | 'review'
+
+const countQuestions = (results: readonly ItemResult[]) =>
+  results.reduce((sum, result) => sum + result.numbers.length, 0)
+
 const defaultNote =
   'This is a raw score for a mini practice set, not an IELTS band score. Attempts are saved only in this browser. Export a backup from attempt history to move them to another device.'
 
@@ -47,6 +52,12 @@ export function ResultsView({
     set.stimulus.passages.flatMap((passage) => passage.paragraphs.map((p) => [p.id, passage.title] as const)),
   )
   const items = new Map(set.questionGroups.flatMap((group) => group.items.map((item) => [item.id, item] as const)))
+  const [filter, setFilter] = useState<ReviewFilter>('all')
+  const toReview = result.items.filter((itemResult) => itemResult.status !== 'correct')
+  // A refreshed result may have nothing left to review; then the filter controls are hidden, so show everything.
+  const shown = filter === 'review' && toReview.length > 0 ? toReview : result.items
+  const totalQuestions = countQuestions(result.items)
+  const reviewQuestions = countQuestions(toReview)
 
   return (
     <section className="results" aria-labelledby="results-heading">
@@ -81,8 +92,40 @@ export function ResultsView({
         )}
       </div>
 
-      <ol className="review-list">
-        {result.items.map((itemResult) => {
+      {toReview.length === 0 ? (
+        <p className="review-filter-note">Every question is correct.</p>
+      ) : (
+        <div className="review-filter">
+          <div className="review-filter-options" role="group" aria-label="Questions to show">
+            <button
+              type="button"
+              className="button-secondary"
+              aria-pressed={filter === 'all'}
+              aria-controls="review-list"
+              onClick={() => setFilter('all')}
+            >
+              All questions ({totalQuestions})
+            </button>
+            <button
+              type="button"
+              className="button-secondary"
+              aria-pressed={filter === 'review'}
+              aria-controls="review-list"
+              onClick={() => setFilter('review')}
+            >
+              Needs review ({reviewQuestions})
+            </button>
+          </div>
+          <p role="status">
+            {filter === 'review'
+              ? `Showing ${reviewQuestions} of ${totalQuestions} questions: incorrect, partly correct, or not answered.`
+              : `Showing all ${totalQuestions} questions.`}
+          </p>
+        </div>
+      )}
+
+      <ol className="review-list" id="review-list">
+        {shown.map((itemResult) => {
           const item = items.get(itemResult.itemId)!
           return (
             <li key={item.id} className={`review review-${itemResult.status}`}>

@@ -17,6 +17,9 @@ Reading, writing models and speaking prompts are available. Listening will follo
   a warning before submitting unanswered items.
 - Marking in the browser after submit: total score, score by question type, and a per-question review showing your
   answer, the correct answer, an explanation and the supporting quote from the passage.
+- A **Needs review** filter on new and saved results that shows only incorrect, partly correct and unanswered
+  questions, while keeping the full score. **All questions** is the default. Counts are by question number, so a
+  "Choose TWO" item counts as two. When every answer is correct, the filter is replaced by a short message.
 
 Completed reading attempts are saved in this browser only. Choose **Review** in Attempt history to revisit your
 answers, explanations and evidence without creating a new attempt. If the original set or version is unavailable
