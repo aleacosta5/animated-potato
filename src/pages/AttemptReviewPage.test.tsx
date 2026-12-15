@@ -60,7 +60,7 @@ describe('AttemptReviewPage', () => {
     expect(readAttempts()).toEqual([attempt])
   })
 
-  it('filters a saved review to incorrect, partly correct, and unanswered questions', async () => {
+  it('filters a saved review to incorrect and unanswered questions', async () => {
     const user = userEvent.setup()
     const attempt = makeAttempt(mixedSet, {
       'q1-scan-separately': ['A'],
@@ -83,6 +83,30 @@ describe('AttemptReviewPage', () => {
 
     await user.click(screen.getByRole('button', { name: 'All questions (6)' }))
     expect(screen.getAllByText('✓ Correct')).toHaveLength(4)
+  })
+
+  it('shows every question when a filtered saved review refreshes to a perfect result', async () => {
+    const user = userEvent.setup()
+    const attempt = makeAttempt(mixedSet, { 'q4-waiting-area': 'front desk' })
+    saveAttempt(attempt)
+    render(<AttemptReviewPage attemptId={attempt.id} />)
+    await user.click(screen.getByRole('button', { name: /Needs review/ }))
+
+    const perfect = Object.fromEntries(
+      mixedSet.questionGroups.flatMap((group) =>
+        group.items.map((item) => [item.id, 'maxWords' in item ? item.answer[0] : item.answer]),
+      ),
+    )
+    saveAttempt(makeAttempt(mixedSet, perfect))
+    act(() => window.dispatchEvent(new Event('storage')))
+
+    await waitFor(() => expect(screen.getByText('6 / 6')).toBeInTheDocument())
+    expect(screen.getAllByText('✓ Correct')).toHaveLength(6)
+    expect(screen.getByText('Every question is correct.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Needs review/ })).not.toBeInTheDocument()
+    expect(screen.getByText(mixedSet.questionGroups[0].items[0].explanation)).toBeInTheDocument()
+    expect(screen.getByText(`“${mixedSet.questionGroups[0].items[0].evidence[0].quote}”`)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: mixedSet.title })).toHaveFocus()
   })
 
   it('keeps saved marks visible and explains when the practice set is missing', () => {

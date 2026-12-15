@@ -41,6 +41,15 @@ describe('PracticePage', () => {
     expect(screen.getByText('◐ Partly correct: 1 of 2 marks')).toBeInTheDocument()
     expect(screen.getAllByText('– Not answered')).toHaveLength(6)
     expect(readAttempts()).toMatchObject([{ setId: set.id, earnedMarks: 1, maxMarks: 8 }])
+
+    const chooseTwoItem = set.questionGroups.find((group) => group.type === 'multi-choice')!.items[0]
+    await user.click(screen.getByRole('button', { name: 'Needs review (8)' }))
+    expect(screen.getByRole('status')).toHaveTextContent('Showing 8 of 8 questions')
+    expect(screen.getByRole('heading', { name: /^Questions 7–8 ◐ Partly correct: 1 of 2 marks$/ })).toBeInTheDocument()
+    expect(screen.getByText(chooseTwoItem.explanation)).toBeInTheDocument()
+    for (const evidence of chooseTwoItem.evidence) {
+      expect(screen.getByText(`“${evidence.quote}”`)).toBeInTheDocument()
+    }
   })
 
   it('filters new results to questions needing review and can switch back to all questions', async () => {
@@ -93,7 +102,7 @@ describe('PracticePage', () => {
     expect(screen.getByText('8 / 8')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Your result' })).toHaveFocus()
     expect(screen.queryByRole('button', { name: /Needs review/ })).not.toBeInTheDocument()
-    expect(screen.getByText(/Every question is correct/)).toBeInTheDocument()
+    expect(screen.getByText('Every question is correct.')).toBeInTheDocument()
     expect(screen.getAllByText('✓ Correct')).toHaveLength(itemCount)
 
     await user.click(screen.getByRole('button', { name: /Try again/ }))

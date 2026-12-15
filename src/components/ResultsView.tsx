@@ -54,7 +54,8 @@ export function ResultsView({
   const items = new Map(set.questionGroups.flatMap((group) => group.items.map((item) => [item.id, item] as const)))
   const [filter, setFilter] = useState<ReviewFilter>('all')
   const toReview = result.items.filter((itemResult) => itemResult.status !== 'correct')
-  const shown = filter === 'review' ? toReview : result.items
+  // A refreshed result may have nothing left to review; then the filter controls are hidden, so show everything.
+  const shown = filter === 'review' && toReview.length > 0 ? toReview : result.items
   const totalQuestions = countQuestions(result.items)
   const reviewQuestions = countQuestions(toReview)
 
@@ -92,9 +93,7 @@ export function ResultsView({
       </div>
 
       {toReview.length === 0 ? (
-        <p className="review-filter-note">
-          Every question is correct, so there are no incorrect, partly correct, or unanswered questions to review.
-        </p>
+        <p className="review-filter-note">Every question is correct.</p>
       ) : (
         <div className="review-filter">
           <div className="review-filter-options" role="group" aria-label="Questions to show">
