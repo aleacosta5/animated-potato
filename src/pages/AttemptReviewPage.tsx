@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { reviewAttempt } from '../attemptReview'
 import { findAttempt, type Attempt } from '../attempts'
 import { PassageView } from '../components/PassageView'
 import { ResultsView } from '../components/ResultsView'
 import { findPracticeSet } from '../content'
 import { hrefs } from '../router'
+import { useHistoryRefresh } from './useHistoryRefresh'
 
 const textSizes = ['Small', 'Medium', 'Large'] as const
 type TextSize = (typeof textSizes)[number]
@@ -30,35 +31,12 @@ export function AttemptReviewPage({ attemptId }: { attemptId: string }) {
   const [loaded, setLoaded] = useState(() => loadAttempt(attemptId))
   const [textSize, setTextSize] = useState<TextSize>('Medium')
   const { attempt, error } = loaded
-  const previousFocus = useRef<Element | null>(null)
-
-  useEffect(() => {
-    if (previousFocus.current && !previousFocus.current.isConnected && document.activeElement === document.body) {
-      document.querySelector<HTMLElement>('.attempt-review h1')?.focus()
-    }
-    previousFocus.current = null
-  }, [loaded])
-
-  useEffect(() => {
-    let refreshTimer: number | undefined
-    const scheduleRefresh = () => {
-      window.clearTimeout(refreshTimer)
-      refreshTimer = window.setTimeout(() => {
-        previousFocus.current = document.activeElement
-        setLoaded(loadAttempt(attemptId))
-      }, 50)
-    }
-    window.addEventListener('storage', scheduleRefresh)
-    return () => {
-      window.removeEventListener('storage', scheduleRefresh)
-      window.clearTimeout(refreshTimer)
-    }
-  }, [attemptId])
+  const heading = useHistoryRefresh(() => setLoaded(loadAttempt(attemptId)))
 
   if (!attempt) {
     return (
       <section className="attempt-review empty-state">
-        <h1 tabIndex={-1}>{error ? 'Saved attempt unavailable' : 'Saved attempt not found'}</h1>
+        <h1 ref={heading} tabIndex={-1}>{error ? 'Saved attempt unavailable' : 'Saved attempt not found'}</h1>
         {error ? <p role="alert">{error}</p> : (
           <p>This attempt may have been cleared or saved in a different browser or on another device.</p>
         )}
@@ -87,7 +65,7 @@ export function AttemptReviewPage({ attemptId }: { attemptId: string }) {
 
     return (
       <section className="attempt-review empty-state">
-        <h1 tabIndex={-1}>{attempt.setTitle}</h1>
+        <h1 ref={heading} tabIndex={-1}>{attempt.setTitle}</h1>
         <p className="set-meta">
           Section {attempt.section} · Completed {completedAt}
         </p>
@@ -118,7 +96,7 @@ export function AttemptReviewPage({ attemptId }: { attemptId: string }) {
       <div className="practice-header">
         <div>
           <a href={hrefs.history}>← Attempt history</a>
-          <h1 tabIndex={-1}>{attempt.setTitle}</h1>
+          <h1 ref={heading} tabIndex={-1}>{attempt.setTitle}</h1>
           <p className="set-meta">
             Section {attempt.section} · Completed {completedAt}
           </p>
