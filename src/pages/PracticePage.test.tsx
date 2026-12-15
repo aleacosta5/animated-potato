@@ -78,6 +78,13 @@ describe('PracticePage', () => {
       expect(passages.querySelector('mark')).not.toBeInTheDocument()
       expect(needsReview).toHaveAttribute('aria-pressed', 'true')
     }
+
+    await user.click(screen.getByRole('button', { name: /^Show evidence for questions 7–8, option B/ }))
+    expect(passages.querySelector('mark')).toHaveFocus()
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(screen.getAllByRole('radio')[0]).toHaveFocus()
+    expect(passages.querySelector('mark')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Show evidence|Return to question/ })).not.toBeInTheDocument()
   })
 
   it('filters new results to questions needing review and can switch back to all questions', async () => {

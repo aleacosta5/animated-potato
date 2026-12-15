@@ -125,6 +125,42 @@ describe('AttemptReviewPage', () => {
     expect(screen.getByRole('heading', { level: 1, name: mixedSet.title })).toHaveFocus()
   })
 
+  it('resets the evidence and filter only when a refreshed attempt changes practice sets', async () => {
+    const user = userEvent.setup()
+    const attempt = makeAttempt(choiceSet)
+    const replacement = findPracticeSet('museum-staff-notices')!
+    saveAttempt(attempt)
+    render(<AttemptReviewPage attemptId={attempt.id} />)
+
+    await user.click(screen.getByRole('button', { name: /Needs review/ }))
+    await user.click(screen.getByRole('button', { name: /^Show evidence for questions 7–8, option B/ }))
+    const passages = () => screen.getByRole('region', { name: 'Reading passages' })
+    const highlight = passages().querySelector('mark')
+    await user.tab()
+    expect(screen.getByRole('button', { name: 'Return to question' })).toHaveFocus()
+
+    const firstItem = choiceSet.questionGroups[0].items[0]
+    saveAttempt(makeAttempt(choiceSet, { [firstItem.id]: firstItem.answer }))
+    act(() => window.dispatchEvent(new Event('storage')))
+    await waitFor(() => expect(screen.getByText('1 / 8')).toBeInTheDocument())
+    expect(highlight).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Needs review/ })).toHaveAttribute('aria-pressed', 'true')
+
+    saveAttempt(makeAttempt(replacement))
+    act(() => window.dispatchEvent(new Event('storage')))
+    const heading = await screen.findByRole('heading', { level: 1, name: replacement.title })
+    expect(heading).toHaveFocus()
+    expect(screen.getByRole('button', { name: /All questions/ })).toHaveAttribute('aria-pressed', 'true')
+    expect(passages().querySelector('mark')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Return to question' })).not.toBeInTheDocument()
+
+    const show = screen.getByRole('button', { name: 'Show evidence for question 1' })
+    await user.click(show)
+    expect(passages().querySelector('mark')).toHaveTextContent(replacement.questionGroups[0].items[0].evidence[0].quote)
+    await user.click(screen.getByRole('button', { name: 'Return to question' }))
+    expect(show).toHaveFocus()
+  })
+
   it('keeps saved marks visible and explains when the practice set is missing', () => {
     const attempt = makeAttempt(choiceSet, {}, { setId: 'retired-set', setTitle: 'Retired Notices', earnedMarks: 5, maxMarks: 8 })
     saveAttempt(attempt)

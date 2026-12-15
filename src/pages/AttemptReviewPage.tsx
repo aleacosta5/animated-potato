@@ -123,6 +123,7 @@ export function AttemptReviewPage({ attemptId }: { attemptId: string }) {
         Jump to saved result
       </button>
       <ReadingLayout
+        key={review.set.id}
         set={review.set}
         questionLabel="Saved attempt results"
         results={{
