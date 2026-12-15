@@ -9,6 +9,7 @@ import {
   type Attempt,
 } from '../attempts'
 import { hrefs } from '../router'
+import { useHistoryRefresh } from './useHistoryRefresh'
 
 const maxImportBytes = 10 * 1024 * 1024
 
@@ -35,24 +36,17 @@ export function HistoryPage() {
     setHistory((current) => ({ ...current, attempts: nextAttempts }))
   const setError = (nextError: string) => setHistory((current) => ({ ...current, error: nextError }))
 
+  const heading = useHistoryRefresh(() => {
+    try {
+      setHistory({ attempts: readAttempts(), error: '' })
+    } catch (caught) {
+      setHistory({ attempts: [], error: describeError(caught) })
+    }
+  })
+
   useEffect(() => {
-    let refreshTimer: number | undefined
-    const refresh = () => {
-      try {
-        setHistory({ attempts: readAttempts(), error: '' })
-      } catch (caught) {
-        setHistory({ attempts: [], error: describeError(caught) })
-      }
-    }
-    const scheduleRefresh = () => {
-      window.clearTimeout(refreshTimer)
-      refreshTimer = window.setTimeout(refresh, 50)
-    }
-    window.addEventListener('storage', scheduleRefresh)
     return () => {
       importGeneration.current += 1
-      window.removeEventListener('storage', scheduleRefresh)
-      window.clearTimeout(refreshTimer)
     }
   }, [])
 
@@ -134,7 +128,7 @@ export function HistoryPage() {
   return (
     <>
       <a href={hrefs.library}>← All practice sets</a>
-      <h1>Attempt history</h1>
+      <h1 ref={heading} tabIndex={-1}>Attempt history</h1>
       <p className="format-note">
         Attempts are saved only in this browser. Export a backup to move them to another device. Import merges attempts
         by ID and keeps existing entries.
@@ -176,19 +170,31 @@ export function HistoryPage() {
         <p className="empty-history">No saved attempts yet. Complete a practice set to see your scores here.</p>
       ) : (
         <ol className="history-list">
-          {attempts.map((attempt) => (
-            <li key={attempt.id} className="history-entry">
-              <div>
-                <h2>{attempt.setTitle}</h2>
-                <p className="set-meta">
-                  Section {attempt.section} · {new Date(attempt.completedAt).toLocaleString()}
-                </p>
-              </div>
-              <p className="history-score" aria-label={`${attempt.earnedMarks} of ${attempt.maxMarks} marks`}>
-                {attempt.earnedMarks} / {attempt.maxMarks}
-              </p>
-            </li>
-          ))}
+          {attempts.map((attempt) => {
+            const completedAt = new Date(attempt.completedAt).toLocaleString()
+            return (
+              <li key={attempt.id} className="history-entry">
+                <div>
+                  <h2>{attempt.setTitle}</h2>
+                  <p className="set-meta">
+                    Section {attempt.section} · {completedAt}
+                  </p>
+                </div>
+                <div className="history-entry-actions">
+                  <p className="history-score" aria-label={`${attempt.earnedMarks} of ${attempt.maxMarks} marks`}>
+                    {attempt.earnedMarks} / {attempt.maxMarks}
+                  </p>
+                  <a
+                    className="button button-secondary"
+                    href={hrefs.historyAttempt(attempt.id)}
+                    aria-label={`Review ${attempt.setTitle} (${completedAt})`}
+                  >
+                    Review
+                  </a>
+                </div>
+              </li>
+            )
+          })}
         </ol>
       )}
     </>

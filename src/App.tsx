@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { findPracticeSet } from './content'
 import { findSpeakingTopic } from './content/speaking'
 import { findWritingTask } from './content/writing'
+import { AttemptReviewPage } from './pages/AttemptReviewPage'
 import { LibraryPage } from './pages/LibraryPage'
 import { HistoryPage } from './pages/HistoryPage'
 import { NotFoundPage } from './pages/NotFoundPage'
@@ -13,6 +14,7 @@ import { WritingTaskPage } from './pages/WritingTaskPage'
 import { hrefs, useHashRoute, type Route } from './router'
 
 function routeKeyOf(route: Route): string {
+  if (route.name === 'history-attempt') return `history/${route.attemptId}`
   if (route.name === 'practice') return `practice/${route.setId}`
   if (route.name === 'writing-task') return `writing/${route.taskId}`
   if (route.name === 'speaking-topic') return `speaking/${route.topicId}`
@@ -77,6 +79,9 @@ export default function App() {
       <main className="site-main">
         {route.name === 'library' && <LibraryPage />}
         {route.name === 'history' && <HistoryPage />}
+        {route.name === 'history-attempt' && (
+          <AttemptReviewPage key={route.attemptId} attemptId={route.attemptId} />
+        )}
         {route.name === 'practice' && set && <PracticePage key={set.id} set={set} />}
         {route.name === 'writing' && <WritingLibraryPage />}
         {writingTask && <WritingTaskPage key={writingTask.id} task={writingTask} />}

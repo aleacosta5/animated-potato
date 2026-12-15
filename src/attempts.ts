@@ -63,25 +63,43 @@ export function sortAttempts(attempts: Attempt[]): Attempt[] {
   return [...attempts].sort((a, b) => Date.parse(b.completedAt) - Date.parse(a.completedAt))
 }
 
+function parseStoredAttempt(saved: string, typed: boolean): Attempt {
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(saved)
+  } catch {
+    throw new Error('Saved attempt history is not valid JSON. Clear it before importing a backup.')
+  }
+  const schema = typed ? attemptSchema : legacyAttemptSchema
+  const result = schema.safeParse(parsed)
+  if (!result.success) throw new Error('Saved attempt history is invalid. Clear it before importing a backup.')
+  return result.data
+}
+
 export function readAttempts(): Attempt[] {
   const storage = window.localStorage
   const keys = Object.keys(storage).filter(isAttemptKey)
   const attempts = keys.flatMap((key) => {
     const saved = storage.getItem(key)
     if (saved === null) return []
-
-    let parsed: unknown
-    try {
-      parsed = JSON.parse(saved)
-    } catch {
-      throw new Error('Saved attempt history is not valid JSON. Clear it before importing a backup.')
-    }
-    const schema = key.startsWith(typedAttemptStoragePrefix) ? attemptSchema : legacyAttemptSchema
-    const result = schema.safeParse(parsed)
-    if (!result.success) throw new Error('Saved attempt history is invalid. Clear it before importing a backup.')
-    return [result.data]
+    return [parseStoredAttempt(saved, key.startsWith(typedAttemptStoragePrefix))]
   })
   return sortAttempts(attempts)
+}
+
+export function findAttempt(id: string): Attempt | undefined {
+  if (!attemptFields.shape.id.safeParse(id).success) return undefined
+  const storage = window.localStorage
+  const typed = storage.getItem(`${typedAttemptStoragePrefix}${id}`)
+  const legacy = storage.getItem(`${attemptStoragePrefix}${id}`)
+  if (typed !== null && legacy !== null) {
+    throw new Error('Multiple saved attempts share this ID. Cannot identify which attempt to review.')
+  }
+  const saved = typed ?? legacy
+  if (saved === null) return undefined
+  const attempt = parseStoredAttempt(saved, typed !== null)
+  if (attempt.id !== id) throw new Error('Saved attempt history is invalid. The attempt ID does not match.')
+  return attempt
 }
 
 export function writeAttempts(attempts: Attempt[]): void {

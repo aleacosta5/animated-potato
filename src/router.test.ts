@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { parseHash } from './router'
 
 describe('parseHash', () => {
-  it('routes to attempt history', () => {
+  it('routes to attempt history and decodes saved attempt ids', () => {
     expect(parseHash('#/history')).toEqual({ name: 'history' })
+    expect(parseHash('#/history/a%20b')).toEqual({ name: 'history-attempt', attemptId: 'a b' })
+    expect(parseHash('#/history/%E0%A4')).toEqual({ name: 'not-found' })
   })
 
   it('decodes practice set ids', () => {

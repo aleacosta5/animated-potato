@@ -18,7 +18,10 @@ Reading, writing models and speaking prompts are available. Listening will follo
 - Marking in the browser after submit: total score, score by question type, and a per-question review showing your
   answer, the correct answer, an explanation and the supporting quote from the passage.
 
-Completed attempts are saved in this browser only. Use Attempt history to review scores, export a backup, or import a
+Completed reading attempts are saved in this browser only. Choose **Review** in Attempt history to revisit your
+answers, explanations and evidence without creating a new attempt. If the original set or version is unavailable
+or the answers no longer match the score, you can still see the saved marks. Review links (`#/history/<attempt-id>`)
+require the attempt in the current browser. Use Attempt history to export a backup or import a
 backup on another device. Import merges attempts and keeps existing entries; this project does not send responses to a
 server. Backups containing typed answers use version 2. The app still imports version 1 backups.
 

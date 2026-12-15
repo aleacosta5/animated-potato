@@ -2,6 +2,7 @@ import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+  clearAttempts,
   parseAttemptArchive,
   readAttempts,
   saveAttempt,
@@ -9,6 +10,7 @@ import {
   writeAttempts,
   type Attempt,
 } from '../attempts'
+import { hrefs } from '../router'
 import { HistoryPage } from './HistoryPage'
 
 const attempt: Attempt = {
@@ -28,6 +30,24 @@ beforeEach(() => {
 })
 
 describe('HistoryPage', () => {
+  it('restores heading focus when another tab clears the focused review link', async () => {
+    writeAttempts([attempt])
+    render(<HistoryPage />)
+    screen.getByRole('link', { name: /Review Community Centre Notices/ }).focus()
+    clearAttempts()
+    act(() => window.dispatchEvent(new Event('storage')))
+    await screen.findByText(/No saved attempts yet/)
+    expect(screen.getByRole('heading', { name: 'Attempt history' })).toHaveFocus()
+  })
+
+  it('links each saved attempt to its review page', () => {
+    writeAttempts([attempt])
+    render(<HistoryPage />)
+
+    const link = screen.getByRole('link', { name: /Review Community Centre Notices/ })
+    expect(link).toHaveAttribute('href', hrefs.historyAttempt(attempt.id))
+  })
+
   it('imports valid history and merges it with existing attempts', async () => {
     const user = userEvent.setup()
     render(<HistoryPage />)
