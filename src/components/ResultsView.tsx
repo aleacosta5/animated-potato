@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import type { PracticeSet, QuestionItem, QuestionType } from '../content/schema'
 import { questionTypeLabels } from '../content/schema'
+import { findQuoteRange, type TextRange } from '../content/textMatching'
 import { hrefs } from '../router'
 import { formatNumbers, type ItemResult, type SetResult } from '../scoring'
 
@@ -21,14 +22,19 @@ function describeAnswers(item: QuestionItem, type: QuestionType, values: string[
   }).join('; ')
 }
 
-interface Props {
-  set: PracticeSet
+export interface ResultsDetails {
   result: SetResult
   onRetry?: () => void
   saveError?: string
   heading?: string
   note?: string
   actions?: ReactNode
+}
+
+interface Props extends ResultsDetails {
+  set: PracticeSet
+  onShowEvidence: (button: HTMLButtonElement, paragraphId: string, range: TextRange) => void
+  onClearEvidence: () => void
 }
 
 type ReviewFilter = 'all' | 'review'
@@ -47,9 +53,11 @@ export function ResultsView({
   heading = 'Your result',
   note = defaultNote,
   actions,
+  onShowEvidence,
+  onClearEvidence,
 }: Props) {
-  const passageTitles = new Map(
-    set.stimulus.passages.flatMap((passage) => passage.paragraphs.map((p) => [p.id, passage.title] as const)),
+  const paragraphs = new Map(
+    set.stimulus.passages.flatMap(({ title, paragraphs }) => paragraphs.map(({ id, text }) => [id, { title, text }] as const)),
   )
   const items = new Map(set.questionGroups.flatMap((group) => group.items.map((item) => [item.id, item] as const)))
   const [filter, setFilter] = useState<ReviewFilter>('all')
@@ -58,6 +66,12 @@ export function ResultsView({
   const shown = filter === 'review' && toReview.length > 0 ? toReview : result.items
   const totalQuestions = countQuestions(result.items)
   const reviewQuestions = countQuestions(toReview)
+
+  const changeFilter = (next: ReviewFilter) => {
+    if (next === filter) return
+    onClearEvidence()
+    setFilter(next)
+  }
 
   return (
     <section className="results" aria-labelledby="results-heading">
@@ -81,7 +95,10 @@ export function ResultsView({
         {actions ?? (
           <>
             {onRetry && (
-              <button type="button" onClick={onRetry}>
+              <button type="button" onClick={() => {
+                onClearEvidence()
+                onRetry()
+              }}>
                 Try again
               </button>
             )}
@@ -102,7 +119,7 @@ export function ResultsView({
               className="button-secondary"
               aria-pressed={filter === 'all'}
               aria-controls="review-list"
-              onClick={() => setFilter('all')}
+              onClick={() => changeFilter('all')}
             >
               All questions ({totalQuestions})
             </button>
@@ -111,7 +128,7 @@ export function ResultsView({
               className="button-secondary"
               aria-pressed={filter === 'review'}
               aria-controls="review-list"
-              onClick={() => setFilter('review')}
+              onClick={() => changeFilter('review')}
             >
               Needs review ({reviewQuestions})
             </button>
@@ -141,12 +158,32 @@ export function ResultsView({
               </dl>
               {'maxWords' in item && itemResult.overLimit && <p>Your answer exceeds the word limit.</p>}
               <p>{item.explanation}</p>
-              {item.evidence.map((evidence) => (
-                <blockquote key={`${evidence.paragraphId}-${evidence.quote}`}>
-                  <p>“{evidence.quote}”</p>
-                  <footer>From: {passageTitles.get(evidence.paragraphId)}</footer>
-                </blockquote>
-              ))}
+              {item.evidence.map(({ paragraphId, quote, supports }, index) => {
+                const paragraph = paragraphs.get(paragraphId)
+                const range = paragraph && findQuoteRange(paragraph.text, quote)
+                const quoteId = `evidence-${item.id}-${index}`
+                const option = supports ? `, option ${supports}` : ''
+                const quoteNumber = item.evidence.length > 1 ? `, quote ${index + 1}` : ''
+                return (
+                  <div key={quoteId} className="review-evidence">
+                    <blockquote>
+                      <p id={quoteId}>“{quote}”</p>
+                      {paragraph && <footer>From: {paragraph.title}</footer>}
+                    </blockquote>
+                    {range ? (
+                      <button
+                        type="button"
+                        className="button-secondary"
+                        aria-label={`Show evidence for ${formatNumbers(item.numbers).toLowerCase()}${option}${quoteNumber}`}
+                        aria-describedby={quoteId}
+                        onClick={(event) => onShowEvidence(event.currentTarget, paragraphId, range)}
+                      >
+                        Show evidence
+                      </button>
+                    ) : <p>Evidence location unavailable.</p>}
+                  </div>
+                )
+              })}
             </li>
           )
         })}
