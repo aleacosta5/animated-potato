@@ -481,6 +481,12 @@ button:hover,
   padding-left: 1.25rem;
 }
 
+.review-filter-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 .review-list {
   list-style: none;
   padding: 0;

@@ -1,4 +1,5 @@
 import { act, render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { attemptStoragePrefix, clearAttempts, readAttempts, saveAttempt, type Attempt } from '../attempts'
 import { findPracticeSet } from '../content'
@@ -57,6 +58,31 @@ describe('AttemptReviewPage', () => {
       hrefs.practice(mixedSet.id),
     )
     expect(readAttempts()).toEqual([attempt])
+  })
+
+  it('filters a saved review to incorrect, partly correct, and unanswered questions', async () => {
+    const user = userEvent.setup()
+    const attempt = makeAttempt(mixedSet, {
+      'q1-scan-separately': ['A'],
+      'q2-check-before-closing': ['B'],
+      'q3-reminder-email': ['C'],
+      'q4-waiting-area': 'RETURNS TRAY',
+      'q5-damage-marker': 'the red tag',
+    })
+    saveAttempt(attempt)
+    render(<AttemptReviewPage attemptId={attempt.id} />)
+
+    await user.click(screen.getByRole('button', { name: 'Needs review (2)' }))
+    expect(screen.getByRole('status')).toHaveTextContent('Showing 2 of 6 questions')
+    expect(screen.queryByText('✓ Correct')).not.toBeInTheDocument()
+    expect(screen.getByText('✗ Incorrect')).toBeInTheDocument()
+    expect(screen.getByText('– Not answered')).toBeInTheDocument()
+    expect(screen.getByText('Your answer exceeds the word limit.')).toBeInTheDocument()
+    expect(screen.getByText('4 / 6')).toBeInTheDocument()
+    expect(screen.getByText('Sentence completion: 1 / 3')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'All questions (6)' }))
+    expect(screen.getAllByText('✓ Correct')).toHaveLength(4)
   })
 
   it('keeps saved marks visible and explains when the practice set is missing', () => {

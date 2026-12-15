@@ -7,6 +7,7 @@ import { findPracticeSet } from '../content'
 import { PracticePage } from './PracticePage'
 
 const set = findPracticeSet('community-centre-notices')!
+const itemCount = set.questionGroups.reduce((count, group) => count + group.items.length, 0)
 
 beforeAll(() => {
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
@@ -42,6 +43,38 @@ describe('PracticePage', () => {
     expect(readAttempts()).toMatchObject([{ setId: set.id, earnedMarks: 1, maxMarks: 8 }])
   })
 
+  it('filters new results to questions needing review and can switch back to all questions', async () => {
+    const user = userEvent.setup()
+    render(<PracticePage set={set} />)
+
+    const [first, second] = set.questionGroups[0].items
+    await user.click(document.getElementById(`${first.id}-${first.answer[0]}`)!)
+    const wrong = second.answer[0] === 'A' ? 'B' : 'A'
+    await user.click(document.getElementById(`${second.id}-${wrong}`)!)
+    await user.click(screen.getByRole('button', { name: 'Submit answers' }))
+    await user.click(screen.getByRole('button', { name: 'Submit anyway' }))
+
+    const list = () => within(document.getElementById('review-list')!).getAllByRole('listitem')
+    const all = screen.getByRole('button', { name: 'All questions (8)' })
+    const needsReview = screen.getByRole('button', { name: 'Needs review (7)' })
+    expect(all).toHaveAttribute('aria-pressed', 'true')
+    expect(list()).toHaveLength(itemCount)
+
+    await user.click(needsReview)
+    expect(needsReview).toHaveAttribute('aria-pressed', 'true')
+    expect(needsReview).toHaveFocus()
+    expect(screen.getByRole('status')).toHaveTextContent('Showing 7 of 8 questions')
+    expect(screen.queryByText(first.explanation)).not.toBeInTheDocument()
+    expect(screen.getByText('✗ Incorrect')).toBeInTheDocument()
+    expect(screen.getByText(second.explanation)).toBeInTheDocument()
+    expect(screen.getByText('1 / 8')).toBeInTheDocument()
+    expect(list()).toHaveLength(itemCount - 1)
+
+    await user.click(all)
+    expect(all).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByText(first.explanation)).toBeInTheDocument()
+  })
+
   it('submits without confirmation when every question is answered', async () => {
     const user = userEvent.setup()
     render(<PracticePage set={set} />)
@@ -59,6 +92,9 @@ describe('PracticePage', () => {
     await user.click(screen.getByRole('button', { name: 'Submit answers' }))
     expect(screen.getByText('8 / 8')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Your result' })).toHaveFocus()
+    expect(screen.queryByRole('button', { name: /Needs review/ })).not.toBeInTheDocument()
+    expect(screen.getByText(/Every question is correct/)).toBeInTheDocument()
+    expect(screen.getAllByText('✓ Correct')).toHaveLength(itemCount)
 
     await user.click(screen.getByRole('button', { name: /Try again/ }))
     expect(screen.getAllByRole('radio')[0]).toHaveFocus()
