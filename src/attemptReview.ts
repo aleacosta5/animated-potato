@@ -18,7 +18,7 @@ function responsesMatchSet(set: PracticeSet, responses: Attempt['responses']): b
     if ('maxWords' in item) {
       if (typeof response !== 'string') return false
     } else {
-      if (!Array.isArray(response)) return false
+      if (!Array.isArray(response) || new Set(response).size !== response.length) return false
       const validOptions = new Set(item.options.map((option) => option.id))
       if (response.some((id) => !validOptions.has(id))) return false
     }

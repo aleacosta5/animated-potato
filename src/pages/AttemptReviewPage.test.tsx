@@ -80,7 +80,7 @@ describe('AttemptReviewPage', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: choiceSet.title })).toBeInTheDocument()
     expect(screen.getByText('6 / 8')).toBeInTheDocument()
-    expect(screen.getByText(/has been updated since you completed this attempt/i)).toBeInTheDocument()
+    expect(screen.getByText(/requires the same practice set version/i)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Practice current set' })).toHaveAttribute(
       'href',
       hrefs.practice(choiceSet.id),
@@ -107,12 +107,13 @@ describe('AttemptReviewPage', () => {
 
     render(<AttemptReviewPage attemptId={attempt.id} />)
     expect(screen.getByRole('heading', { level: 2, name: 'Saved result' })).toBeInTheDocument()
+    screen.getByRole('button', { name: 'Large' }).focus()
 
     clearAttempts()
     act(() => window.dispatchEvent(new Event('storage')))
 
     await waitFor(() =>
-      expect(screen.getByRole('heading', { level: 1, name: 'Saved attempt not found' })).toBeInTheDocument(),
+      expect(screen.getByRole('heading', { level: 1, name: 'Saved attempt not found' })).toHaveFocus(),
     )
   })
 

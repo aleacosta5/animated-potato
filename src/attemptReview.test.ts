@@ -71,4 +71,9 @@ describe('reviewAttempt', () => {
     const invalidOption = makeAttempt(mixedSet, { 'q1-scan-separately': ['Z'] })
     expect(reviewAttempt(invalidOption, mixedSet)).toEqual({ status: 'inconsistent-score', set: mixedSet })
   })
+
+  it('does not silently deduplicate saved choices when reconstructing a review', () => {
+    const attempt = makeAttempt(mixedSet, { 'q1-scan-separately': ['A', 'A'] })
+    expect(reviewAttempt(attempt, mixedSet).status).toBe('inconsistent-score')
+  })
 })

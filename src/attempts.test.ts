@@ -132,6 +132,12 @@ describe('attempt history', () => {
     expect(() => readAttempts()).toThrow('Saved attempt history is invalid')
   })
 
+  it('does not open the wrong attempt when both storage versions contain the same ID', () => {
+    saveAttempt(first)
+    saveAttempt({ ...second, id: first.id, responses: { location: 'Side room' } })
+    expect(() => findAttempt(first.id)).toThrow(/multiple saved attempts/i)
+  })
+
   it('finds individual v1 and v2 attempts by ID and rejects invalid stored records', () => {
     const typed: Attempt = { ...second, responses: { location: 'Side room' } }
     saveAttempt(first)

@@ -63,8 +63,6 @@ export function sortAttempts(attempts: Attempt[]): Attempt[] {
   return [...attempts].sort((a, b) => Date.parse(b.completedAt) - Date.parse(a.completedAt))
 }
 
-const attemptIdSchema = z.string().uuid()
-
 function parseStoredAttempt(saved: string, typed: boolean): Attempt {
   let parsed: unknown
   try {
@@ -90,21 +88,18 @@ export function readAttempts(): Attempt[] {
 }
 
 export function findAttempt(id: string): Attempt | undefined {
-  if (!attemptIdSchema.safeParse(id).success) return undefined
+  if (!attemptFields.shape.id.safeParse(id).success) return undefined
   const storage = window.localStorage
-  for (const [prefix, typed] of [
-    [typedAttemptStoragePrefix, true],
-    [attemptStoragePrefix, false],
-  ] as const) {
-    const saved = storage.getItem(`${prefix}${id}`)
-    if (saved === null) continue
-    const attempt = parseStoredAttempt(saved, typed)
-    if (attempt.id !== id) {
-      throw new Error('Saved attempt history is invalid. Clear it before importing a backup.')
-    }
-    return attempt
+  const typed = storage.getItem(`${typedAttemptStoragePrefix}${id}`)
+  const legacy = storage.getItem(`${attemptStoragePrefix}${id}`)
+  if (typed !== null && legacy !== null) {
+    throw new Error('Multiple saved attempts share this ID. Cannot identify which attempt to review.')
   }
-  return undefined
+  const saved = typed ?? legacy
+  if (saved === null) return undefined
+  const attempt = parseStoredAttempt(saved, typed !== null)
+  if (attempt.id !== id) throw new Error('Saved attempt history is invalid. The attempt ID does not match.')
+  return attempt
 }
 
 export function writeAttempts(attempts: Attempt[]): void {

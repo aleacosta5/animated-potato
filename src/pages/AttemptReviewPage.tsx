@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { reviewAttempt } from '../attemptReview'
 import { findAttempt, type Attempt } from '../attempts'
 import { PassageView } from '../components/PassageView'
@@ -30,12 +30,23 @@ export function AttemptReviewPage({ attemptId }: { attemptId: string }) {
   const [loaded, setLoaded] = useState(() => loadAttempt(attemptId))
   const [textSize, setTextSize] = useState<TextSize>('Medium')
   const { attempt, error } = loaded
+  const previousFocus = useRef<Element | null>(null)
+
+  useEffect(() => {
+    if (previousFocus.current && !previousFocus.current.isConnected && document.activeElement === document.body) {
+      document.querySelector<HTMLElement>('.attempt-review h1')?.focus()
+    }
+    previousFocus.current = null
+  }, [loaded])
 
   useEffect(() => {
     let refreshTimer: number | undefined
     const scheduleRefresh = () => {
       window.clearTimeout(refreshTimer)
-      refreshTimer = window.setTimeout(() => setLoaded(loadAttempt(attemptId)), 50)
+      refreshTimer = window.setTimeout(() => {
+        previousFocus.current = document.activeElement
+        setLoaded(loadAttempt(attemptId))
+      }, 50)
     }
     window.addEventListener('storage', scheduleRefresh)
     return () => {
@@ -44,33 +55,13 @@ export function AttemptReviewPage({ attemptId }: { attemptId: string }) {
     }
   }, [attemptId])
 
-  if (error) {
-    return (
-      <section className="empty-state">
-        <a href={hrefs.history}>← Attempt history</a>
-        <h1>Saved attempt unavailable</h1>
-        <p role="alert">{error}</p>
-        <div className="actions">
-          <a className="button" href={hrefs.history}>
-            Back to attempt history
-          </a>
-          <a className="button button-secondary" href={hrefs.library}>
-            Back to practice sets
-          </a>
-        </div>
-      </section>
-    )
-  }
-
   if (!attempt) {
     return (
-      <section className="empty-state">
-        <a href={hrefs.history}>← Attempt history</a>
-        <h1>Saved attempt not found</h1>
-        <p>
-          This reading attempt is not saved in this browser. It may have been cleared, or it may belong to a different
-          browser or device.
-        </p>
+      <section className="attempt-review empty-state">
+        <h1 tabIndex={-1}>{error ? 'Saved attempt unavailable' : 'Saved attempt not found'}</h1>
+        {error ? <p role="alert">{error}</p> : (
+          <p>This attempt may have been cleared or saved in a different browser or on another device.</p>
+        )}
         <div className="actions">
           <a className="button" href={hrefs.history}>
             Back to attempt history
@@ -91,13 +82,12 @@ export function AttemptReviewPage({ attemptId }: { attemptId: string }) {
       review.status === 'missing-set'
         ? 'Detailed answers, explanations, and evidence are unavailable because this practice set is no longer included in the app. Your original saved score is shown above.'
         : review.status === 'version-mismatch'
-          ? `Detailed answers, explanations, and evidence are unavailable because this practice set has been updated since you completed this attempt (saved version ${attempt.setVersion}, current version ${review.set.version}). Your original saved score is shown above.`
+          ? `Detailed review requires the same practice set version (saved version ${attempt.setVersion}, current version ${review.set.version}). Your original saved score is shown above.`
           : 'Detailed answers, explanations, and evidence are unavailable because the saved responses do not match the saved score or questions for this practice set. Your original saved score is shown above.'
 
     return (
-      <section className="empty-state">
-        <a href={hrefs.history}>← Attempt history</a>
-        <h1>{attempt.setTitle}</h1>
+      <section className="attempt-review empty-state">
+        <h1 tabIndex={-1}>{attempt.setTitle}</h1>
         <p className="set-meta">
           Section {attempt.section} · Completed {completedAt}
         </p>
@@ -124,11 +114,11 @@ export function AttemptReviewPage({ attemptId }: { attemptId: string }) {
   }
 
   return (
-    <div className={`practice text-${textSize.toLowerCase()}`}>
+    <div className={`attempt-review practice text-${textSize.toLowerCase()}`}>
       <div className="practice-header">
         <div>
           <a href={hrefs.history}>← Attempt history</a>
-          <h1>{attempt.setTitle}</h1>
+          <h1 tabIndex={-1}>{attempt.setTitle}</h1>
           <p className="set-meta">
             Section {attempt.section} · Completed {completedAt}
           </p>
@@ -148,6 +138,13 @@ export function AttemptReviewPage({ attemptId }: { attemptId: string }) {
         </div>
       </div>
 
+      <button
+        className="jump-to-result button-secondary"
+        type="button"
+        onClick={() => document.getElementById('results-heading')?.focus()}
+      >
+        Jump to saved result
+      </button>
       <div className="practice-layout">
         <section className="passage-panel" aria-label="Reading passages" tabIndex={0}>
           <PassageView passages={review.set.stimulus.passages} />

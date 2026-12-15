@@ -3,7 +3,7 @@ import { StrictMode } from 'react'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { saveAttempt } from './attempts'
-import { practiceSets } from './content'
+import { findPracticeSet, practiceSets } from './content'
 import { speakingTopics } from './content/speaking'
 import { writingTasks } from './content/writing'
 import { hrefs } from './router'
@@ -26,12 +26,13 @@ afterEach(() => {
 describe('App navigation focus', () => {
   it('leaves focus alone on first load and focuses the new page heading after navigating', () => {
     const attemptId = '00000000-0000-4000-8000-000000000001'
+    const set = findPracticeSet('community-centre-notices')!
     saveAttempt({
       id: attemptId,
-      setId: practiceSets[0].id,
-      setTitle: practiceSets[0].title,
-      setVersion: practiceSets[0].version,
-      section: practiceSets[0].section,
+      setId: set.id,
+      setTitle: set.title,
+      setVersion: set.version,
+      section: set.section,
       completedAt: '2026-12-01T10:00:00.000Z',
       earnedMarks: 0,
       maxMarks: 8,
@@ -52,7 +53,7 @@ describe('App navigation focus', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Attempt history' })).toHaveFocus()
 
     navigate(hrefs.historyAttempt(attemptId))
-    expect(screen.getByRole('heading', { level: 1, name: practiceSets[0].title })).toHaveFocus()
+    expect(screen.getByRole('heading', { level: 1, name: set.title })).toHaveFocus()
 
     navigate(hrefs.historyAttempt('00000000-0000-4000-8000-000000000099'))
     expect(screen.getByRole('heading', { level: 1, name: 'Saved attempt not found' })).toHaveFocus()

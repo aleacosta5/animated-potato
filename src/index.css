@@ -249,6 +249,7 @@ button:hover,
 }
 
 .history-entry {
+  overflow-wrap: anywhere;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -312,6 +313,14 @@ button:hover,
   --reading-size: 1.25rem;
 }
 
+.attempt-review {
+  overflow-wrap: anywhere;
+}
+
+.jump-to-result {
+  margin-bottom: 1rem;
+}
+
 .practice-layout {
   display: grid;
   gap: 1.5rem;
@@ -319,6 +328,10 @@ button:hover,
 }
 
 @media (min-width: 900px) {
+  .jump-to-result {
+    display: none;
+  }
+
   .practice-layout {
     grid-template-columns: 1fr 1fr;
     align-items: start;
