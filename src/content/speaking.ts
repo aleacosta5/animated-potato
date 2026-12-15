@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { normalizeText } from './validate'
+import { normalizeText } from './textMatching'
 
 const slug = z.string().regex(/^[a-z0-9][a-z0-9-]*$/, 'Use lowercase letters, digits and hyphens')
 const text = z.string().trim().min(1)

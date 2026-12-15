@@ -361,6 +361,11 @@ button:hover,
   border-top: 1px solid var(--border);
 }
 
+.evidence-highlight {
+  background: #ffe58f;
+  color: var(--text);
+}
+
 .question-panel {
   padding-right: 0.25rem;
 }
@@ -545,6 +550,10 @@ button:hover,
 .review dd {
   margin: 0 0 0.5rem;
   overflow-wrap: anywhere;
+}
+
+.review-evidence {
+  margin-bottom: 0.75rem;
 }
 
 blockquote {

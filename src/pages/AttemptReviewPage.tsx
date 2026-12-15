@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { reviewAttempt } from '../attemptReview'
 import { findAttempt, type Attempt } from '../attempts'
-import { PassageView } from '../components/PassageView'
-import { ResultsView } from '../components/ResultsView'
+import { ReadingLayout } from '../components/ReadingLayout'
 import { findPracticeSet } from '../content'
 import { hrefs } from '../router'
 import { useHistoryRefresh } from './useHistoryRefresh'
@@ -123,30 +122,25 @@ export function AttemptReviewPage({ attemptId }: { attemptId: string }) {
       >
         Jump to saved result
       </button>
-      <div className="practice-layout">
-        <section className="passage-panel" aria-label="Reading passages" tabIndex={0}>
-          <PassageView passages={review.set.stimulus.passages} />
-        </section>
-
-        <section className="question-panel" aria-label="Saved attempt results">
-          <ResultsView
-            set={review.set}
-            result={review.result}
-            heading="Saved result"
-            note={reviewNote}
-            actions={
-              <>
-                <a className="button" href={hrefs.practice(review.set.id)}>
-                  Practice this set again
-                </a>
-                <a className="button button-secondary" href={hrefs.history}>
-                  Back to attempt history
-                </a>
-              </>
-            }
-          />
-        </section>
-      </div>
+      <ReadingLayout
+        set={review.set}
+        questionLabel="Saved attempt results"
+        results={{
+          result: review.result,
+          heading: 'Saved result',
+          note: reviewNote,
+          actions: (
+            <>
+              <a className="button" href={hrefs.practice(review.set.id)}>
+                Practice this set again
+              </a>
+              <a className="button button-secondary" href={hrefs.history}>
+                Back to attempt history
+              </a>
+            </>
+          ),
+        }}
+      />
     </div>
   )
 }

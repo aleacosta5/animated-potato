@@ -1,14 +1,6 @@
 import { countCompletionWords, normalizeCompletionAnswer } from './completion'
 import type { PracticeSet } from './schema'
-
-/** Normalizes typographic quotes and whitespace so evidence can be matched reliably. */
-export function normalizeText(text: string): string {
-  return text
-    .replace(/[\u2018\u2019]/g, "'")
-    .replace(/[\u201C\u201D]/g, '"')
-    .replace(/\s+/g, ' ')
-    .trim()
-}
+import { escapePattern, findQuoteRange, normalizeText } from './textMatching'
 
 function findDuplicates(values: string[]): string[] {
   const seen = new Set<string>()
@@ -16,7 +8,7 @@ function findDuplicates(values: string[]): string[] {
 }
 
 function hasAnswerPhrase(quote: string, answer: string): boolean {
-  const escaped = normalizeCompletionAnswer(normalizeText(answer)).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const escaped = escapePattern(normalizeCompletionAnswer(normalizeText(answer)))
   return new RegExp(`(?:^|[^\\p{L}\\p{M}\\p{N}-])${escaped}(?![\\p{L}\\p{M}\\p{N}-])`, 'u').test(
     normalizeCompletionAnswer(normalizeText(quote)),
   )
@@ -28,7 +20,7 @@ export function validatePracticeSet(set: PracticeSet): string[] {
   const report = (message: string) => problems.push(`${set.id}: ${message}`)
 
   const paragraphs = new Map(
-    set.stimulus.passages.flatMap((passage) => passage.paragraphs.map((p) => [p.id, normalizeText(p.text)] as const)),
+    set.stimulus.passages.flatMap((passage) => passage.paragraphs.map((p) => [p.id, p.text] as const)),
   )
   const items = set.questionGroups.flatMap((group) => group.items.map((item) => ({ group, item })))
 
@@ -102,7 +94,7 @@ export function validatePracticeSet(set: PracticeSet): string[] {
       const paragraph = paragraphs.get(evidence.paragraphId)
       if (paragraph === undefined) {
         report(`${where} evidence references unknown paragraph "${evidence.paragraphId}"`)
-      } else if (!paragraph.includes(normalizeText(evidence.quote))) {
+      } else if (!findQuoteRange(paragraph, evidence.quote)) {
         report(`${where} evidence quote not found in "${evidence.paragraphId}": "${evidence.quote}"`)
       }
       if (evidence.supports !== undefined && ('maxWords' in item || !item.answer.includes(evidence.supports))) {

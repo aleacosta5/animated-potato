@@ -16,7 +16,20 @@ beforeAll(() => {
 describe('PracticePage', () => {
   it('limits Choose TWO selections and gives partial credit', async () => {
     const user = userEvent.setup()
-    render(<PracticePage set={set} />)
+    const practiceSet = structuredClone(set)
+    const chooseTwoItem = practiceSet.questionGroups.find((group) => group.type === 'multi-choice')!.items[0]
+    const paragraphs = practiceSet.stimulus.passages.flatMap((passage) => passage.paragraphs)
+    const firstEvidence = chooseTwoItem.evidence[0]
+    const firstParagraph = paragraphs.find((paragraph) => paragraph.id === firstEvidence.paragraphId)!
+    const firstQuote = '“All course materials” are\u00a0  included in the student’s fee.'
+    firstParagraph.text = firstParagraph.text.replace(firstEvidence.quote, firstQuote)
+    firstEvidence.quote = '"All course materials" are included in the student\'s fee.'
+    paragraphs[0].text += ` ${firstQuote}` // An earlier match in a different paragraph must not be used.
+    render(<PracticePage set={practiceSet} />)
+
+    const passages = screen.getByRole('region', { name: 'Reading passages' })
+    expect(screen.queryByRole('button', { name: /Show evidence/ })).not.toBeInTheDocument()
+    expect(passages.querySelector('mark')).not.toBeInTheDocument()
 
     const chooseTwo = screen.getByRole('group', { name: /Questions 7–8/ })
     const checkbox = (letter: string) => within(chooseTwo).getByRole('checkbox', { name: new RegExp(`^${letter}`) })
@@ -42,13 +55,28 @@ describe('PracticePage', () => {
     expect(screen.getAllByText('– Not answered')).toHaveLength(6)
     expect(readAttempts()).toMatchObject([{ setId: set.id, earnedMarks: 1, maxMarks: 8 }])
 
-    const chooseTwoItem = set.questionGroups.find((group) => group.type === 'multi-choice')!.items[0]
-    await user.click(screen.getByRole('button', { name: 'Needs review (8)' }))
+    const needsReview = screen.getByRole('button', { name: 'Needs review (8)' })
+    await user.click(needsReview)
     expect(screen.getByRole('status')).toHaveTextContent('Showing 8 of 8 questions')
     expect(screen.getByRole('heading', { name: /^Questions 7–8 ◐ Partly correct: 1 of 2 marks$/ })).toBeInTheDocument()
     expect(screen.getByText(chooseTwoItem.explanation)).toBeInTheDocument()
-    for (const evidence of chooseTwoItem.evidence) {
+    for (const [index, evidence] of chooseTwoItem.evidence.entries()) {
       expect(screen.getByText(`“${evidence.quote}”`)).toBeInTheDocument()
+      const show = screen.getByRole('button', { name: new RegExp(`^Show evidence for questions 7–8, option ${evidence.supports}`) })
+      show.focus()
+      await user.keyboard('{Enter}')
+
+      const highlight = passages.querySelector('mark')
+      expect(highlight?.textContent).toBe(index === 0 ? firstQuote : evidence.quote)
+      expect(highlight?.parentElement?.textContent).toBe(paragraphs.find((paragraph) => paragraph.id === evidence.paragraphId)!.text)
+      expect(highlight).toHaveFocus()
+      await user.tab()
+      expect(screen.getByRole('button', { name: 'Return to question' })).toHaveFocus()
+      await user.keyboard('{Enter}')
+
+      expect(show).toHaveFocus()
+      expect(passages.querySelector('mark')).not.toBeInTheDocument()
+      expect(needsReview).toHaveAttribute('aria-pressed', 'true')
     }
   })
 

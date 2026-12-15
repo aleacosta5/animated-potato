@@ -16,7 +16,8 @@ Reading, writing models and speaking prompts are available. Listening will follo
 - Multiple choice, "Choose TWO", True/False/Not Given, and sentence-completion questions, with a progress count and
   a warning before submitting unanswered items.
 - Marking in the browser after submit: total score, score by question type, and a per-question review showing your
-  answer, the correct answer, an explanation and the supporting quote from the passage.
+  answer, the correct answer, an explanation and the supporting quotes. In new and saved results, select
+  **Show evidence** to highlight a quote in the passage, then **Return to question** to resume where you left off.
 - A **Needs review** filter on new and saved results that shows only incorrect, partly correct and unanswered
   questions, while keeping the full score. **All questions** is the default. Counts are by question number, so a
   "Choose TWO" item counts as two. When every answer is correct, the filter is replaced by a short message.

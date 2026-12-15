@@ -60,7 +60,7 @@ describe('AttemptReviewPage', () => {
     expect(readAttempts()).toEqual([attempt])
   })
 
-  it('filters a saved review to incorrect and unanswered questions', async () => {
+  it('filters a saved review and returns to the same filtered question after showing evidence', async () => {
     const user = userEvent.setup()
     const attempt = makeAttempt(mixedSet, {
       'q1-scan-separately': ['A'],
@@ -72,7 +72,8 @@ describe('AttemptReviewPage', () => {
     saveAttempt(attempt)
     render(<AttemptReviewPage attemptId={attempt.id} />)
 
-    await user.click(screen.getByRole('button', { name: 'Needs review (2)' }))
+    const needsReview = screen.getByRole('button', { name: 'Needs review (2)' })
+    await user.click(needsReview)
     expect(screen.getByRole('status')).toHaveTextContent('Showing 2 of 6 questions')
     expect(screen.queryByText('✓ Correct')).not.toBeInTheDocument()
     expect(screen.getByText('✗ Incorrect')).toBeInTheDocument()
@@ -80,6 +81,21 @@ describe('AttemptReviewPage', () => {
     expect(screen.getByText('Your answer exceeds the word limit.')).toBeInTheDocument()
     expect(screen.getByText('4 / 6')).toBeInTheDocument()
     expect(screen.getByText('Sentence completion: 1 / 3')).toBeInTheDocument()
+
+    const show = screen.getByRole('button', { name: 'Show evidence for question 6' })
+    const passages = screen.getByRole('region', { name: 'Reading passages' })
+    const quote = mixedSet.questionGroups[1].items[2].evidence[0].quote
+    await user.click(show)
+    const highlight = passages.querySelector('mark')
+    expect(highlight).toHaveTextContent(quote)
+    expect(highlight).toHaveFocus()
+
+    await user.click(screen.getByRole('button', { name: 'Return to question' }))
+    expect(show).toHaveFocus()
+    expect(passages.querySelector('mark')).not.toBeInTheDocument()
+    expect(needsReview).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.queryByText('✓ Correct')).not.toBeInTheDocument()
+    expect(readAttempts()).toEqual([attempt])
 
     await user.click(screen.getByRole('button', { name: 'All questions (6)' }))
     expect(screen.getAllByText('✓ Correct')).toHaveLength(4)

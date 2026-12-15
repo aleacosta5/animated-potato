@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { saveAttempt } from '../attempts'
-import { PassageView } from '../components/PassageView'
 import { QuestionItemView } from '../components/QuestionItemView'
-import { ResultsView } from '../components/ResultsView'
+import { ReadingLayout } from '../components/ReadingLayout'
 import type { PracticeSet, QuestionItem, Responses } from '../content/schema'
 import { hrefs } from '../router'
 import { countAnswered, getResponse, normalizeResponse, scoreSet } from '../scoring'
@@ -126,67 +125,64 @@ export function PracticePage({ set }: { set: PracticeSet }) {
         </div>
       </div>
 
-      <div className="practice-layout">
-        <section className="passage-panel" aria-label="Reading passages" tabIndex={0}>
-          <PassageView passages={set.stimulus.passages} />
-        </section>
-
-        <section ref={questionPanel} className="question-panel" aria-label={result ? 'Results' : 'Questions'}>
-          {result ? (
-            <ResultsView set={set} result={result} onRetry={retry} saveError={saveError} />
-          ) : (
-            <form
-              onSubmit={(event) => {
-                event.preventDefault()
-                submit()
-              }}
-            >
-              {set.questionGroups.map((group) => (
-                <div key={group.id} className="question-group">
-                  <p className="instructions">{group.instructions}</p>
-                  {group.items.map((item) => (
-                    <QuestionItemView
-                      key={item.id}
-                      item={item}
-                      type={group.type}
-                      response={getResponse(responses, item.id)}
-                      onChange={(response) => {
-                        setResponses((current) => ({ ...current, [item.id]: response }))
-                        if (phase === 'confirming') setPhase('answering')
-                      }}
-                    />
-                  ))}
-                </div>
-              ))}
-
-              <div className="submit-bar">
-                <p aria-live="polite">
-                  Answered {progress.answered} of {progress.total}
-                </p>
-                {phase === 'confirming' ? (
-                  <div className="confirm" role="alert">
-                    <p>
-                      You have {progress.total - progress.answered} unanswered{' '}
-                      {progress.total - progress.answered === 1 ? 'question' : 'questions'}. Unanswered questions
-                      score zero.
-                    </p>
-                    <div className="actions">
-                      <button type="submit" id="submit-anyway">
-                        Submit anyway
-                      </button>
-                      <button type="button" className="button-secondary" onClick={keepWorking}>
-                        Keep working
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <button type="submit">Submit answers</button>
-                )}
+      <ReadingLayout
+        set={set}
+        questionPanel={questionPanel}
+        questionLabel={result ? 'Results' : 'Questions'}
+        results={result ? { result, onRetry: retry, saveError } : undefined}
+      >
+        {!result && (
+          <form
+            onSubmit={(event) => {
+              event.preventDefault()
+              submit()
+            }}
+          >
+            {set.questionGroups.map((group) => (
+              <div key={group.id} className="question-group">
+                <p className="instructions">{group.instructions}</p>
+                {group.items.map((item) => (
+                  <QuestionItemView
+                    key={item.id}
+                    item={item}
+                    type={group.type}
+                    response={getResponse(responses, item.id)}
+                    onChange={(response) => {
+                      setResponses((current) => ({ ...current, [item.id]: response }))
+                      if (phase === 'confirming') setPhase('answering')
+                    }}
+                  />
+                ))}
               </div>
-            </form>
-          )}
-        </section>
-      </div>
+            ))}
+
+            <div className="submit-bar">
+              <p aria-live="polite">
+                Answered {progress.answered} of {progress.total}
+              </p>
+              {phase === 'confirming' ? (
+                <div className="confirm" role="alert">
+                  <p>
+                    You have {progress.total - progress.answered} unanswered{' '}
+                    {progress.total - progress.answered === 1 ? 'question' : 'questions'}. Unanswered questions
+                    score zero.
+                  </p>
+                  <div className="actions">
+                    <button type="submit" id="submit-anyway">
+                      Submit anyway
+                    </button>
+                    <button type="button" className="button-secondary" onClick={keepWorking}>
+                      Keep working
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <button type="submit">Submit answers</button>
+              )}
+            </div>
+          </form>
+        )}
+      </ReadingLayout>
     </div>
   )
 }
