@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
@@ -30,6 +30,59 @@ beforeEach(() => {
 })
 
 describe('HistoryPage', () => {
+  it('refreshes performance on import, cross-tab save and clear', async () => {
+    const user = userEvent.setup()
+    const compatible = {
+      ...attempt,
+      earnedMarks: 1,
+      responses: { 'q7-8-true-statements': ['B'] },
+    }
+    const retry = {
+      ...compatible,
+      id: '00000000-0000-4000-8000-000000000002',
+      completedAt: '2026-12-02T10:00:00Z',
+      earnedMarks: 2,
+      responses: { 'q7-8-true-statements': ['B', 'C'] },
+    }
+    render(<HistoryPage />)
+    const summary = within(screen.getByRole('region', { name: 'Reading accuracy by question type' }))
+    expect(summary.getByText('No saved attempts to summarize.')).toBeInTheDocument()
+
+    const backup = new File([serializeAttemptArchive([compatible])], 'history.json', { type: 'application/json' })
+    await user.upload(screen.getByLabelText('Import history file'), backup)
+    const row = await summary.findByRole('row', { name: /Choose more than one/ })
+    const [firstCell, retryCell] = within(row).getAllByRole('cell')
+    expect(firstCell).toHaveTextContent('50% (1 / 2 marks)')
+    expect(within(firstCell).getByText('1 attempt')).toBeInTheDocument()
+    expect(retryCell).toHaveTextContent('No data')
+    expect(summary.getByRole('columnheader', { name: 'First attempts' })).toBeInTheDocument()
+    expect(summary.getByRole('columnheader', { name: 'Retries' })).toBeInTheDocument()
+
+    saveAttempt(retry)
+    act(() => window.dispatchEvent(new Event('storage')))
+    await waitFor(() => expect(retryCell).toHaveTextContent('100% (2 / 2 marks)'))
+    expect(within(retryCell).getByText('1 attempt')).toBeInTheDocument()
+
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
+    try {
+      await user.click(screen.getByRole('button', { name: 'Clear history' }))
+      expect(summary.getByText('No saved attempts to summarize.')).toBeInTheDocument()
+      expect(summary.queryByRole('table')).not.toBeInTheDocument()
+    } finally {
+      confirm.mockRestore()
+    }
+  })
+
+  it('shows when only saved totals are available, without reporting zero accuracy', () => {
+    writeAttempts([attempt])
+    render(<HistoryPage />)
+
+    const summary = within(screen.getByRole('region', { name: 'Reading accuracy by question type' }))
+    expect(summary.getByText(/Question details unavailable: 1 first attempt, 0 retries\./)).toBeInTheDocument()
+    expect(summary.queryByRole('table')).not.toBeInTheDocument()
+    expect(screen.getByText('6 / 8')).toBeInTheDocument()
+  })
+
   it('restores heading focus when another tab clears the focused review link', async () => {
     writeAttempts([attempt])
     render(<HistoryPage />)

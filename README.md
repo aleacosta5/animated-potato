@@ -29,6 +29,9 @@ require the attempt in the current browser. Use Attempt history to export a back
 backup on another device. Import merges attempts and keeps existing entries; this project does not send responses to a
 server. Backups containing typed answers use version 2. The app still imports version 1 backups.
 
+Attempt history also shows marks and attempt counts by question type, separating the earliest saved attempt for each
+set version from retries. Attempts whose answers cannot be reviewed are counted separately and excluded from accuracy.
+
 Writing has original Task 1 letters (formal, semi-formal and informal) and Task 2 essays. Each task shows the prompt
 first. When you are ready, reveal a model answer with its word count, a short note for each of the four public IELTS
 writing criteria, and useful phrases taken from the answer. Writing is not saved or marked, and the model answers have
