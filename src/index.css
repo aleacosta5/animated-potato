@@ -364,6 +364,19 @@ html:has(.view-switcher) {
   overflow-wrap: anywhere;
 }
 
+/* Shown only while focused, so it is a keyboard shortcut rather than extra page chrome. */
+.skip-to-switcher:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* Matches wideQuery in ReadingLayout.tsx. */
 @media (min-width: 900px) {
   .practice-layout {

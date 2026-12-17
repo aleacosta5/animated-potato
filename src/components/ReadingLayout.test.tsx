@@ -40,8 +40,8 @@ beforeEach(() => {
   wide = false
   scrollY = 0
   queryListeners = []
-  // jsdom has no matchMedia, so define one that can report a resize.
-  window.matchMedia = (query: string) => {
+  // jsdom has no matchMedia, so stub one that can report a resize.
+  vi.stubGlobal('matchMedia', (query: string) => {
     const listeners: Array<() => void> = []
     queryListeners.push(listeners)
     return {
@@ -58,7 +58,7 @@ beforeEach(() => {
       removeListener: () => {},
       dispatchEvent: () => false,
     } as unknown as MediaQueryList
-  }
+  })
   vi.spyOn(window, 'scrollY', 'get').mockImplementation(() => scrollY)
   vi.spyOn(window, 'scrollTo').mockImplementation(((x: number | ScrollToOptions, y?: number) => {
     scrollY = typeof x === 'number' ? y! : x.top ?? scrollY
@@ -67,6 +67,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
 })
 
 // Hidden panels have no accessible name, so locate them by their labels directly.
@@ -192,7 +193,88 @@ describe('ReadingLayout on narrow screens', () => {
     // The desktop panel scrolled internally; once it flows in the page, bring the focused control into view.
     expect(reveal).toHaveBeenCalledWith({ block: 'nearest', inline: 'nearest' })
 
+    // Widening makes the panel scroll internally again, so keep the focused control in view there too.
+    reveal.mockClear()
     setWide(true)
+    expect(passagePanel()).toBeVisible()
+    expect(radio).toHaveFocus()
+    expect(reveal).toHaveBeenCalledWith({ block: 'nearest', inline: 'nearest' })
+  })
+
+  it('keeps focus on the shown panel when widening removes the focused switcher', async () => {
+    const user = userEvent.setup()
+    render(<PracticePage set={set} />)
+
+    await user.click(viewButton('Questions'))
+    setWide(true)
+    expect(screen.queryByRole('group', { name: 'Practice view' })).not.toBeInTheDocument()
+    expect(questionPanel()).toHaveFocus()
+
+    setWide(false)
+    await user.click(viewButton('Passage'))
+    setWide(true)
+    expect(passagePanel()).toHaveFocus()
+  })
+
+  it('ends an evidence detour when the reader switches back to results', async () => {
+    const user = userEvent.setup()
+    render(<PracticePage set={set} />)
+
+    scrollY = 700
+    await user.click(viewButton('Questions'))
+    await user.click(screen.getByRole('button', { name: 'Submit answers' }))
+    await user.click(screen.getByRole('button', { name: 'Submit anyway' }))
+    const needsReview = screen.getByRole('button', { name: /Needs review/ })
+    await user.click(needsReview)
+    scrollY = 3000
+    await user.click(screen.getByRole('button', { name: /^Show evidence for questions 7–8, option B/ }))
+    expect(passagePanel().querySelector('mark')).toHaveFocus()
+
+    scrollY = 1100
+    await user.click(viewButton('Results'))
+    expect(scrollY).toBe(3000)
+    expect(viewButton('Results')).toHaveFocus()
+    expect(needsReview).toHaveAttribute('aria-pressed', 'true')
+
+    await user.click(viewButton('Passage'))
+    expect(scrollY).toBe(700)
+    expect(viewButton('Passage')).toHaveFocus()
+    expect(passagePanel().querySelector('mark')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Return to question' })).not.toBeInTheDocument()
+  })
+
+  it('keeps a deliberately visited passage position when evidence was left open across the breakpoint', async () => {
+    const user = userEvent.setup()
+    wide = true
+    render(<PracticePage set={set} />)
+    await user.click(screen.getByRole('button', { name: 'Submit answers' }))
+    await user.click(screen.getByRole('button', { name: 'Submit anyway' }))
+    await user.click(screen.getAllByRole('button', { name: /^Show evidence/ })[0])
+    screen.getByRole('button', { name: /Needs review/ }).focus()
+    setWide(false)
+    expect(viewButton('Results')).toHaveAttribute('aria-pressed', 'true')
+
+    await user.click(viewButton('Passage'))
+    scrollY = 2000
+    await user.click(viewButton('Results'))
+    await user.click(viewButton('Passage'))
+    expect(scrollY).toBe(2000)
+    expect(passagePanel().querySelector('mark')).not.toBeInTheDocument()
+  })
+
+  it('lets keyboard users return to the switcher from the end of a long exercise', async () => {
+    const user = userEvent.setup()
+    render(<PracticePage set={set} />)
+    await user.click(viewButton('Questions'))
+
+    screen.getByRole('button', { name: 'Submit answers' }).focus()
+    await user.tab()
+    expect(screen.getByRole('button', { name: 'Back to view switcher' })).toHaveFocus()
+    await user.keyboard('{Enter}')
+    expect(viewButton('Questions')).toHaveFocus()
+
+    await user.keyboard('{Shift>}{Tab}{/Shift}{Enter}')
+    expect(viewButton('Passage')).toHaveAttribute('aria-pressed', 'true')
     expect(passagePanel()).toBeVisible()
   })
 

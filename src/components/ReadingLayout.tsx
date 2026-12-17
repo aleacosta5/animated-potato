@@ -32,6 +32,7 @@ export function ReadingLayout({ set, questionLabel, questionPanel, results, chil
   const panel = questionPanel ?? internalPanel
   const layout = useRef<HTMLDivElement>(null)
   const passagePanel = useRef<HTMLElement>(null)
+  const switcher = useRef<HTMLDivElement>(null)
   const quoteRef = useRef<HTMLElement>(null)
   const origin = useRef<EvidenceOrigin | null>(null)
   const [highlight, setHighlight] = useState<{ paragraphId: string; range: TextRange } | null>(null)
@@ -44,14 +45,23 @@ export function ReadingLayout({ set, questionLabel, questionPanel, results, chil
   const positions = useRef<Partial<Record<View, number>>>({})
   const pendingScroll = useRef<number | null>(null)
   const revealFocus = useRef(false)
+  const skip = useRef<HTMLButtonElement>(null)
+  // True while the passage is open only because Show evidence switched to it on a narrow screen.
+  const detour = useRef(false)
 
   const showView = (next: View) => {
     if (next === view) return
+    // Leaving the passage clears any evidence, and leaving a detour keeps the reader's own passage position.
+    if (view === 'passage' && highlight) {
+      origin.current = null
+      setHighlight(null)
+    }
     if (narrow) {
-      positions.current[view] = window.scrollY
+      if (!detour.current) positions.current[view] = window.scrollY
       const layoutTop = layout.current!.getBoundingClientRect().top + window.scrollY
       pendingScroll.current = positions.current[next] ?? Math.min(window.scrollY, layoutTop)
     }
+    detour.current = false
     setView(next)
   }
 
@@ -69,19 +79,27 @@ export function ReadingLayout({ set, questionLabel, questionPanel, results, chil
     const onChange = () => {
       const nextNarrow = !query.matches
       positions.current = {}
+      detour.current = false
       setNarrow(nextNarrow)
-      if (!nextNarrow) return
       const focused = document.activeElement
-      if (passagePanel.current?.contains(focused)) setView('passage')
-      else if (panel.current?.contains(focused)) setView('questions')
-      else return
+      if (switcher.current?.contains(focused) || skip.current === focused) {
+        // Widening removes the switcher, so move focus to the panel it was showing.
+        const shown = passagePanel.current?.hidden ? panel.current : passagePanel.current
+        shown?.focus({ preventScroll: true })
+      } else if (passagePanel.current?.contains(focused)) {
+        if (nextNarrow) setView('passage')
+      } else if (panel.current?.contains(focused)) {
+        if (nextNarrow) setView('questions')
+      } else {
+        return
+      }
       revealFocus.current = true
     }
     query.addEventListener('change', onChange)
     return () => query.removeEventListener('change', onChange)
   }, [panel])
 
-  // The desktop panels scroll internally, so a focused control can land off-screen once they flow in the page.
+  // The desktop panels scroll internally, so a focused control can land off-screen in either direction.
   useLayoutEffect(() => {
     if (!revealFocus.current) return
     revealFocus.current = false
@@ -117,7 +135,7 @@ export function ReadingLayout({ set, questionLabel, questionPanel, results, chil
   return (
     <div ref={layout} className="practice-layout">
       {narrow && (
-        <div className="view-switcher" role="group" aria-label="Practice view">
+        <div ref={switcher} className="view-switcher" role="group" aria-label="Practice view">
           <button
             type="button"
             className="button-secondary"
@@ -152,6 +170,7 @@ export function ReadingLayout({ set, questionLabel, questionPanel, results, chil
             ...highlight,
             quoteRef,
             onReturn: () => {
+              detour.current = false
               setHighlight(null)
               setView('questions')
             },
@@ -163,6 +182,7 @@ export function ReadingLayout({ set, questionLabel, questionPanel, results, chil
         id={questionsId}
         className="question-panel"
         aria-label={questionLabel}
+        tabIndex={-1}
         hidden={narrow && view !== 'questions'}
       >
         {results ? (
@@ -178,16 +198,29 @@ export function ReadingLayout({ set, questionLabel, questionPanel, results, chil
               }
               // Evidence is a detour: keep the reader's own passage position for the Passage button.
               positions.current.questions = window.scrollY
+              detour.current = narrow
               setHighlight({ paragraphId, range })
               setView('passage')
             }}
             onClearEvidence={() => {
+              detour.current = false
               origin.current = null
               setHighlight(null)
             }}
           />
         ) : children}
       </section>
+      {narrow && (
+        // Keyboard users at the end of a long panel can reach the sticky switcher without tabbing back through it.
+        <button
+          ref={skip}
+          type="button"
+          className="button-secondary skip-to-switcher"
+          onClick={() => switcher.current?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus()}
+        >
+          Back to view switcher
+        </button>
+      )}
     </div>
   )
 }

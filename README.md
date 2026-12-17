@@ -12,7 +12,8 @@ Reading, writing models and speaking prompts are available. Listening will follo
 
 - Library of reading practice sets, sorted and labelled by IELTS GT section (1: everyday life, 2: workplace, 3: general
   interest).
-- Passage and questions side by side on wide screens, stacked on phones, with Small, Medium and Large text size.
+- Passage and questions side by side on wide screens; on phones a sticky switcher shows one at a time and keeps your
+  place in each. Small, Medium and Large text size.
 - Multiple choice, "Choose TWO", True/False/Not Given, and sentence-completion questions, with a progress count and
   a warning before submitting unanswered items.
 - Marking in the browser after submit: total score, score by question type, and a per-question review showing your
