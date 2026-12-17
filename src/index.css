@@ -229,6 +229,24 @@ button:hover,
   outline-offset: 2px;
 }
 
+.history-accuracy {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.history-accuracy th,
+.history-accuracy td {
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.history-accuracy small {
+  display: block;
+  color: var(--muted);
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

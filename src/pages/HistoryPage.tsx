@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   clearAttempts,
   getAttemptExport,
@@ -8,6 +8,9 @@ import {
   writeAttempts,
   type Attempt,
 } from '../attempts'
+import { practiceSets } from '../content'
+import { questionTypeLabels, type QuestionType } from '../content/schema'
+import { summarizeReadingPerformance, type QuestionTypePerformance } from '../readingPerformance'
 import { hrefs } from '../router'
 import { useHistoryRefresh } from './useHistoryRefresh'
 
@@ -19,28 +22,80 @@ function describeError(error: unknown): string {
     : 'An unexpected storage error occurred.'
 }
 
+const questionTypes = Object.keys(questionTypeLabels) as QuestionType[]
+
+function AccuracyCell({ stats }: { stats?: QuestionTypePerformance }) {
+  if (!stats) return <td>No data</td>
+  return (
+    <td>
+      {Math.round(100 * stats.earned / stats.possible)}% ({stats.earned} / {stats.possible} marks)
+      <small>{stats.attempts} {stats.attempts === 1 ? 'attempt' : 'attempts'}</small>
+    </td>
+  )
+}
+
+function ReadingPerformance({ attempts }: { attempts: readonly Attempt[] }) {
+  const { first, retry } = useMemo(() => summarizeReadingPerformance(attempts, practiceSets), [attempts])
+  const types = questionTypes.filter((type) => first.byType[type] || retry.byType[type])
+
+  return (
+    <section aria-labelledby="reading-accuracy-heading">
+      <h2 id="reading-accuracy-heading">Reading accuracy by question type</h2>
+      <p className="format-note">
+        First attempts are the earliest saved completion for each set version. Later completions are retries.
+      </p>
+      {(first.unavailable > 0 || retry.unavailable > 0) && (
+        <p>
+          Question details unavailable: {first.unavailable} first {first.unavailable === 1 ? 'attempt' : 'attempts'},
+          {' '}{retry.unavailable} {retry.unavailable === 1 ? 'retry' : 'retries'}. Their marks are excluded from accuracy.
+        </p>
+      )}
+      {types.length > 0 && (
+        <table className="history-accuracy" aria-labelledby="reading-accuracy-heading">
+          <thead>
+            <tr>
+              <th scope="col">Question type</th>
+              <th scope="col">First attempts</th>
+              <th scope="col">Retries</th>
+            </tr>
+          </thead>
+          <tbody>
+            {types.map((type) => (
+              <tr key={type}>
+                <th scope="row">{questionTypeLabels[type]}</th>
+                <AccuracyCell stats={first.byType[type]} />
+                <AccuracyCell stats={retry.byType[type]} />
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </section>
+  )
+}
+
 export function HistoryPage() {
   const [history, setHistory] = useState(() => {
     try {
-      return { attempts: readAttempts(), error: '' }
+      return { attempts: readAttempts(), error: '', readFailed: false }
     } catch (caught) {
-      return { attempts: [], error: describeError(caught) }
+      return { attempts: [], error: describeError(caught), readFailed: true }
     }
   })
-  const { attempts, error } = history
+  const { attempts, error, readFailed } = history
   const [status, setStatus] = useState('')
   const [isImporting, setIsImporting] = useState(false)
   const importGeneration = useRef(0)
 
   const setAttempts = (nextAttempts: Attempt[]) =>
-    setHistory((current) => ({ ...current, attempts: nextAttempts }))
+    setHistory((current) => ({ ...current, attempts: nextAttempts, readFailed: false }))
   const setError = (nextError: string) => setHistory((current) => ({ ...current, error: nextError }))
 
   const heading = useHistoryRefresh(() => {
     try {
-      setHistory({ attempts: readAttempts(), error: '' })
+      setHistory({ attempts: readAttempts(), error: '', readFailed: false })
     } catch (caught) {
-      setHistory({ attempts: [], error: describeError(caught) })
+      setHistory({ attempts: [], error: describeError(caught), readFailed: true })
     }
   })
 
@@ -103,10 +158,11 @@ export function HistoryPage() {
         setAttempts(readAttempts())
         setError(`Could not import history: ${describeError(caught)} Some attempts may have been imported.`)
       } catch (refreshError) {
-        setAttempts([])
-        setError(
-          `Could not import history: ${describeError(caught)} Could not refresh saved attempts: ${describeError(refreshError)}`,
-        )
+        setHistory({
+          attempts: [],
+          error: `Could not import history: ${describeError(caught)} Could not refresh saved attempts: ${describeError(refreshError)}`,
+          readFailed: true,
+        })
       }
     } finally {
       if (importGeneration.current === generation) setIsImporting(false)
@@ -166,8 +222,12 @@ export function HistoryPage() {
       {error && <p role="alert">{error}</p>}
       {status && <p role="status">{status}</p>}
 
+      {attempts.length > 0 && <ReadingPerformance attempts={attempts} />}
+
       {attempts.length === 0 ? (
-        <p className="empty-history">No saved attempts yet. Complete a practice set to see your scores here.</p>
+        !readFailed && (
+          <p className="empty-history">No saved attempts yet. Complete a practice set to see your scores here.</p>
+        )
       ) : (
         <ol className="history-list">
           {attempts.map((attempt) => {
