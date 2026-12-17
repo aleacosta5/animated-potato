@@ -115,13 +115,6 @@ export function AttemptReviewPage({ attemptId }: { attemptId: string }) {
         </div>
       </div>
 
-      <button
-        className="jump-to-result button-secondary"
-        type="button"
-        onClick={() => document.getElementById('results-heading')?.focus()}
-      >
-        Jump to saved result
-      </button>
       <ReadingLayout
         key={review.set.id}
         set={review.set}

@@ -335,21 +335,37 @@ button:hover,
   overflow-wrap: anywhere;
 }
 
-.jump-to-result {
-  margin-bottom: 1rem;
-}
-
 .practice-layout {
   display: grid;
   gap: 1.5rem;
   font-size: var(--reading-size);
 }
 
-@media (min-width: 900px) {
-  .jump-to-result {
-    display: none;
-  }
+/* Keep keyboard focus and evidence clear of the sticky view switcher. */
+html:has(.view-switcher) {
+  scroll-padding-top: 4.5rem;
+}
 
+.view-switcher {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+  font-size: 1rem;
+}
+
+.view-switcher button {
+  padding-inline: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+/* Matches wideQuery in ReadingLayout.tsx. */
+@media (min-width: 900px) {
   .practice-layout {
     grid-template-columns: 1fr 1fr;
     align-items: start;
