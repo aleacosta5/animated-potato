@@ -30,6 +30,36 @@ beforeEach(() => {
 })
 
 describe('HistoryPage', () => {
+  const summaryName = 'Reading accuracy by question type'
+  const emptyMessage = /No saved attempts/
+
+  it('reports a storage read failure without claiming history is empty', () => {
+    writeAttempts([attempt])
+    const getItem = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('Storage is unavailable', 'SecurityError')
+    })
+    try {
+      render(<HistoryPage />)
+    } finally {
+      getItem.mockRestore()
+    }
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Storage is unavailable')
+    expect(screen.queryByText(emptyMessage)).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: summaryName })).not.toBeInTheDocument()
+  })
+
+  it('keeps the empty message when an invalid import leaves readable storage empty', async () => {
+    const user = userEvent.setup()
+    render(<HistoryPage />)
+
+    const file = new File(['{"version":2}'], 'invalid.json', { type: 'application/json' })
+    await user.upload(screen.getByLabelText('Import history file'), file)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('not a valid IELTS reading history export')
+    expect(screen.getAllByText(emptyMessage)).toHaveLength(1)
+  })
+
   it('refreshes performance on import, cross-tab save and clear', async () => {
     const user = userEvent.setup()
     const compatible = {
@@ -45,12 +75,14 @@ describe('HistoryPage', () => {
       responses: { 'q7-8-true-statements': ['B', 'C'] },
     }
     render(<HistoryPage />)
-    const summary = within(screen.getByRole('region', { name: 'Reading accuracy by question type' }))
-    expect(summary.getByText('No saved attempts to summarize.')).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: summaryName })).not.toBeInTheDocument()
+    expect(screen.getAllByText(emptyMessage)).toHaveLength(1)
 
     const backup = new File([serializeAttemptArchive([compatible])], 'history.json', { type: 'application/json' })
     await user.upload(screen.getByLabelText('Import history file'), backup)
-    const row = await summary.findByRole('row', { name: /Choose more than one/ })
+    const summary = within(await screen.findByRole('region', { name: summaryName }))
+    expect(screen.queryByText(emptyMessage)).not.toBeInTheDocument()
+    const row = summary.getByRole('row', { name: /Choose more than one/ })
     const [firstCell, retryCell] = within(row).getAllByRole('cell')
     expect(firstCell).toHaveTextContent('50% (1 / 2 marks)')
     expect(within(firstCell).getByText('1 attempt')).toBeInTheDocument()
@@ -66,8 +98,8 @@ describe('HistoryPage', () => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
     try {
       await user.click(screen.getByRole('button', { name: 'Clear history' }))
-      expect(summary.getByText('No saved attempts to summarize.')).toBeInTheDocument()
-      expect(summary.queryByRole('table')).not.toBeInTheDocument()
+      expect(screen.queryByRole('region', { name: summaryName })).not.toBeInTheDocument()
+      expect(screen.getAllByText(emptyMessage)).toHaveLength(1)
     } finally {
       confirm.mockRestore()
     }
@@ -77,7 +109,7 @@ describe('HistoryPage', () => {
     writeAttempts([attempt])
     render(<HistoryPage />)
 
-    const summary = within(screen.getByRole('region', { name: 'Reading accuracy by question type' }))
+    const summary = within(screen.getByRole('region', { name: summaryName }))
     expect(summary.getByText(/Question details unavailable: 1 first attempt, 0 retries\./)).toBeInTheDocument()
     expect(summary.queryByRole('table')).not.toBeInTheDocument()
     expect(screen.getByText('6 / 8')).toBeInTheDocument()
